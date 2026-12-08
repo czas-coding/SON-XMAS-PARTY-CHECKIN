@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SON Christmas Party — Live RSVP Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen">
+  <!-- Sticky Top Header & Live Summary Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3">
+      <!-- Title Row -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-sm shrink-0 shadow-sm">
+            SON
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">
+              SON Christmas Party — Live RSVP
+            </h1>
+            <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+              <span id="syncBadge" class="inline-flex items-center gap-1.5 font-medium text-emerald-700">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                Connecting live…
+              </span>
+              <span aria-hidden="true">•</span>
+              <span id="scopeLabel" class="font-medium text-slate-700">Showing: All Years &amp; Sections</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="openBulkBtn"
+            type="button"
+            class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 active:scale-[0.99] transition"
+          >
+            Bulk Import
+          </button>
+          <button
+            id="exportCsvBtn"
+            type="button"
+            class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 active:scale-[0.99] transition"
+          >
+            Export CSV
+          </button>
+          <a
+            href="#addRsvpCard"
+            id="jumpAddBtn"
+            class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-slate-900 text-white hover:bg-slate-800 active:scale-[0.99] transition shadow-sm"
+          >
+            + Add RSVP
+          </a>
+        </div>
+      </div>
+
+      <!-- 5 Live Metric Cards: Head Count + 4 Color-Coded Groups -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+        <!-- Live Head Count -->
+        <div class="col-span-2 sm:col-span-1 rounded-xl border border-slate-200 bg-slate-900 text-white px-3 py-2.5">
+          <div class="flex items-center justify-between text-[11px] font-medium text-slate-300">
+            <span>Live Head Count</span>
+            <span id="headCountBatch" class="text-slate-400"></span>
+          </div>
+          <div class="mt-0.5 flex items-baseline gap-2">
+            <span id="statHeadCount" class="text-2xl font-extrabold tabular-nums">0</span>
+            <span class="text-xs text-slate-300">of <span id="statTotal" class="font-semibold tabular-nums">0</span> replies</span>
+          </div>
+        </div>
+
+        <!-- Green: Sure going! -->
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5">
+          <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-emerald-800">
+            <span class="inline-flex items-center gap-1.5 truncate">
+              <span class="w-2 h-2 rounded-full bg-emerald-600 shrink-0"></span>
+              Sure going!
+            </span>
+            <span id="sureBatch" class="text-[11px] font-medium text-emerald-700/80 tabular-nums"></span>
+          </div>
+          <div id="statSure" class="mt-0.5 text-2xl font-extrabold text-emerald-900 tabular-nums">0</div>
+        </div>
+
+        <!-- Yellow: Unsure, but will try! -->
+        <div class="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5">
+          <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-amber-800">
+            <span class="inline-flex items-center gap-1.5 truncate">
+              <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+              Unsure, but will try!
+            </span>
+            <span id="unsureBatch" class="text-[11px] font-medium text-amber-700/80 tabular-nums"></span>
+          </div>
+          <div id="statUnsure" class="mt-0.5 text-2xl font-extrabold text-amber-900 tabular-nums">0</div>
+        </div>
+
+        <!-- Red: Can't make it! -->
+        <div class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5">
+          <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-rose-800">
+            <span class="inline-flex items-center gap-1.5 truncate">
+              <span class="w-2 h-2 rounded-full bg-rose-600 shrink-0"></span>
+              Can't make it!
+            </span>
+            <span id="cantBatch" class="text-[11px] font-medium text-rose-700/80 tabular-nums"></span>
+          </div>
+          <div id="statCant" class="mt-0.5 text-2xl font-extrabold text-rose-900 tabular-nums">0</div>
+        </div>
+
+        <!-- Blue: Dietary Restrictions -->
+        <div class="col-span-2 sm:col-span-1 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2.5">
+          <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-sky-800">
+            <span class="inline-flex items-center gap-1.5 truncate">
+              <span class="w-2 h-2 rounded-full bg-sky-600 shrink-0"></span>
+              Dietary Restrictions
+            </span>
+            <span id="dietaryBatch" class="text-[11px] font-medium text-sky-700/80 tabular-nums"></span>
+          </div>
+          <div id="statDietary" class="mt-0.5 text-2xl font-extrabold text-sky-900 tabular-nums">0</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-5 space-y-5">
+    <!-- Subtle Sample Note -->
+    <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-600">
+      <p>
+        Initial preloaded rows are the <strong>41 sample entries</strong> imported from <span class="font-medium text-slate-800">SON - RSVP - CHRISTMAS PARTY</span> (section spacing normalized, e.g. <code class="px-1 py-0.5 rounded bg-slate-100">1 - CON24</code> → <code class="px-1 py-0.5 rounded bg-slate-100">1-CON24</code>). Paste remaining sheet rows anytime via <strong>Bulk Import</strong>.
+      </p>
+      <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+        <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Green: Sure going!</span>
+        <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Yellow: Unsure</span>
+        <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">Red: Can't make it!</span>
+        <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">Blue: Dietary restriction</span>
+      </div>
+    </div>
+
+    <!-- Prominent Add RSVP Form -->
+    <section id="addRsvpCard" class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Add RSVP (Updates Live)</h2>
+          <p class="text-xs text-slate-500">Put your name down and counts, section groups, and dietary alerts update for everyone right away.</p>
+        </div>
+        <span class="text-xs font-medium text-slate-500">Required: Name, Section, Status</span>
+      </div>
+
+      <form id="addRsvpForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <!-- Full Name -->
+        <div>
+          <label for="inputName" class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
+          <input
+            id="inputName"
+            type="text"
+            required
+            placeholder="e.g., Dela Cruz, Juan M."
+            class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+          />
+        </div>
+
+        <!-- Year & Section Quick-Pick + Custom -->
+        <div>
+          <label for="inputSectionSelect" class="block text-xs font-semibold text-slate-700 mb-1">Year &amp; Section *</label>
+          <select
+            id="inputSectionSelect"
+            class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-900"
+          ></select>
+          <input
+            id="inputCustomSection"
+            type="text"
+            placeholder="e.g., 2-CON36"
+            class="hidden mt-2 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+          />
+        </div>
+
+        <!-- RSVP Status -->
+        <div>
+          <label for="inputStatus" class="block text-xs font-semibold text-slate-700 mb-1">RSVP Status *</label>
+          <select
+            id="inputStatus"
+            required
+            class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-900"
+          >
+            <option value="Sure going!">Sure going!</option>
+            <option value="Unsure, but will try!">Unsure, but will try!</option>
+            <option value="Can't make it!">Can't make it!</option>
+          </select>
+        </div>
+
+        <!-- Dietary Notes / Allergies -->
+        <div>
+          <label for="inputDietary" class="block text-xs font-semibold text-sky-800 mb-1">Dietary Notes / Allergies</label>
+          <input
+            id="inputDietary"
+            type="text"
+            placeholder="None, or e.g., No pork, peanut allergy"
+            class="w-full rounded-xl border border-sky-300 bg-sky-50/40 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-600"
+          />
+        </div>
+
+        <!-- Mobile Number -->
+        <div>
+          <label for="inputMobile" class="block text-xs font-semibold text-slate-700 mb-1">Mobile Number</label>
+          <input
+            id="inputMobile"
+            type="text"
+            placeholder="e.g., 0917 123 4567"
+            class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+          />
+        </div>
+
+        <!-- School Email -->
+        <div>
+          <label for="inputEmail" class="block text-xs font-semibold text-slate-700 mb-1">School Email</label>
+          <input
+            id="inputEmail"
+            type="email"
+            placeholder="name@mymail.mapua.edu.ph"
+            class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+          />
+        </div>
+
+        <!-- Concerns / Questions -->
+        <div>
+          <label for="inputConcerns" class="block text-xs font-semibold text-slate-700 mb-1">Concerns / Questions</label>
+          <input
+            id="inputConcerns"
+            type="text"
+            placeholder="Optional note"
+            class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+          />
+        </div>
+
+        <!-- Submit -->
+        <div class="flex items-end">
+          <button
+            type="submit"
+            class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm active:scale-[0.99] transition"
+          >
+            Submit RSVP
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Filters, View Tabs & Section Picker -->
+    <section class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm space-y-4">
+      <!-- Tabs + Search -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start">
+          <button
+            id="tabRoster"
+            type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-slate-900 shadow-sm"
+          >
+            Roster by Year &amp; Section
+          </button>
+          <button
+            id="tabDietary"
+            type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-sky-800 hover:text-sky-950 inline-flex items-center gap-1.5"
+          >
+            <span class="w-2 h-2 rounded-full bg-sky-600"></span>
+            Dietary Restrictions
+            <span id="tabDietaryCount" class="px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[11px] font-bold tabular-nums">0</span>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 flex-1 md:max-w-md justify-end">
+          <div class="relative flex-1 min-w-[200px]">
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="Search name, email, dietary note…"
+              class="w-full rounded-xl border border-slate-300 pl-3.5 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+            />
+          </div>
+          <button
+            id="resetFiltersBtn"
+            type="button"
+            class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Year Filter Pills -->
+      <div class="space-y-2">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Year Level</div>
+        <div id="yearPills" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Section Picker (Dropdown + Pills) -->
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Pick a Section</div>
+          <select
+            id="sectionDropdown"
+            aria-label="Pick a section"
+            class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900"
+          ></select>
+        </div>
+        <div id="sectionPills" class="flex flex-wrap gap-2"></div>
+      </div>
+    </section>
+
+    <!-- Dedicated Section Breakdown (4 Groups) when a section is picked -->
+    <section id="sectionBreakdownPanel" class="hidden rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm space-y-4"></section>
+
+    <!-- Main View Container (Roster OR Dedicated Dietary Restrictions) -->
+    <section id="mainContent" class="space-y-5"></section>
+  </main>
+
+  <!-- Bulk Import Modal -->
+  <div id="bulkModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-2xl p-5 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Bulk Import CSV / TSV from Google Sheets</h3>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Copy rows straight from Google Sheets (tab-separated) or CSV. Expected order:
+            <code class="bg-slate-100 px-1 rounded">Name, Section, Status, Mobile, Email, Dietary, Concerns, Timestamp</code>
+          </p>
+        </div>
+        <button id="closeBulkBtn" type="button" class="px-2.5 py-1 rounded-lg text-sm font-semibold text-slate-500 hover:bg-slate-100">
+          Close
+        </button>
+      </div>
+
+      <textarea
+        id="bulkTextarea"
+        rows="8"
+        placeholder="Paste rows here…&#10;Dela Cruz, Juan	1 - CON24	Sure going!	09171234567	juan@mymail.mapua.edu.ph	No seafood	None	Dec 8, 2026"
+        class="w-full rounded-xl border border-slate-300 p-3 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-slate-900"
+      ></textarea>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span id="bulkPreviewHint" class="text-xs text-slate-500">Section spacing like "1 - CON24" is normalized automatically.</span>
+        <div class="flex items-center gap-2">
+          <button id="cancelBulkBtn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+            Cancel
+          </button>
+          <button id="confirmBulkBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">
+            Import Rows
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-4 right-4 z-50 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 shadow-lg"></div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import { getAuth, signInAnonymously, signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import {
+      getFirestore,
+      collection,
+      doc,
+      addDoc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      getDocs,
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+    const STATUS_OPTIONS = [
+      'Sure going!',
+      'Unsure, but will try!',
+      "Can't make it!",
+    ];
+
+    const YEAR_LABELS = {
+      1: '1st Year',
+      2: '2nd Year',
+      3: '3rd Year',
+      4: '4th Year',
+      99: 'Other / Unassigned',
+    };
+
+    const PRELOADED_ROWS = [
+      ['Keziah Mae Dandan', '2-CON34', 'Sure going!', '9171236523', 'keziahmaedandan07@gmail.com', 'None', 'None', 'Dec 1, 2026, 22:13'],
+      ['Jian Czeska Ramos', '2-CON35', 'Sure going!', '9166609325', 'jianramos@mymail.mapua.edu.ph', 'None', 'None', 'Dec 1, 2026, 22:12'],
+      ['Jc Suano', '2-CON35', 'Sure going!', '93986942', 'jssuano@mymail.mapua.edu', 'None', 'None', 'Dec 1, 2026 at 10:20 PM'],
+      ['Jezrylle Therese Caraso Pavon', '2-CON34', 'Sure going!', '9399227097', 'jtcpavon@mymail.mapua.edu.ph', 'None', 'None', 'Dec 1, 2026 at 10:22 PM'],
+      ['Samantha Roe S. Magay', '2-CON34', 'Sure going!', '9496741094', 'srsmagay@mymail.mapua.edu.ph', 'None', 'None', 'Dec 1, 2026 at 10:31 PM'],
+      ['Marian Jame L. Marquez', '2-CON35', 'Sure going!', '9389501544', 'mjlmarquez@mymail.mapua.edu.ph', 'N/A', 'Sana masarap pu ang food. Also please sana may sushi', 'Dec 1, 2026 at 10:59 PM'],
+      ['Christoph Angelo Revil', '2-CON33', 'Sure going!', '9088788700', 'cajrevil@mymail.mapua.edu.ph', 'None', 'None', 'Dec 2, 2026, 07:01'],
+      ['Jhaztine Mae San Felipe', '4-CON13', 'Sure going!', '9761079335', 'jmsanfelipe@mymail.mapua.edu.ph', 'None', 'None', 'Dec 2, 2026 at 1:38 PM'],
+      ['Lenny Dynn T. Tudtud', '3-CON13', 'Sure going!', '9629316613', 'ldttudtud@mymail.mapua.edu.ph', 'None', 'None', 'Dec 3, 2026, 11:51'],
+      ['Mara Madayag', '2-CON34', 'Sure going!', '9088817859', 'mara.madayag@gmail.com', 'None', 'None', 'Dec 2, 2026 at 3:56 PM'],
+      ['Sanchez, Jon Vincent Isaiah T.', '4-CON13', 'Sure going!', '639393449456', 'jvitsanchez@mymail.mapua.edu.ph', 'None', 'None', 'Dec 3, 2026, 09:10'],
+      ['LEUNG, KEN STEPHEN', '4-CON13', 'Sure going!', '9616929257', 'kshleung@mymail.mapua.edu.ph', 'None', 'None', 'Dec 3, 2026 at 10:20 AM'],
+      ['Superal, Shawn Daniel B.', '1-CON24', 'Sure going!', '9354158105', 'sdbsuperal@mymail.mapua.edu.ph', 'None', 'None', 'Dec 3, 2026, 14:33'],
+      ['Mikaela Jem Guanzon', '3-CON13', 'Sure going!', '9179573218', 'myguanzon@mymail.mapua.edu.ph', 'None', 'None', 'Dec 3, 2026 at 2:55 PM'],
+      ['Anna Caxiopeia Montederamos', '2-CON34', 'Sure going!', '9357152733', 'actmontederamos@mymail.mapua.edu.ph', 'None', 'None', 'Dec 3, 2026 at 4:17 PM'],
+      ['Kathleen Kaye R. Juanico', '3-CON13', 'Sure going!', '9167162684', 'kkrjuanico@mymail.mapua.edu.ph', 'None', 'None', 'Dec 4, 2026 at 8:19 AM'],
+      ['Jillian Rome P. Litao', '3-CON14', 'Sure going!', '9626810508', 'jrplitai@mymail.mapua.edu.ph', 'None', 'None', 'Dec 4, 2026 at 8:33 AM'],
+      ['Fajardo, Pauline Kassandra G.', '3-CON14', 'Sure going!', '9083834662', 'pkgfajardo@mymail.mapua.edu.ph', 'None', 'None', 'Dec 4, 2026 at 10:16 AM'],
+      ['Maria Angelika A. Hizon', '3-CON14', 'Sure going!', '9456018041', 'mahizon@mymail.mapua.edu.ph', 'None', 'None', 'Dec 4, 2026 at 1:45 PM'],
+      ['Rivera, Alyssa Nadine D.', '1-CON24', 'Sure going!', '9681347427', 'andrivera@mymail.mapua.edu.ph', 'None', 'None', 'Dec 4, 2026 at 3:19 PM'],
+      ['Arellano, Aimelee Maurice F.', '1-CON24', 'Sure going!', '9624616910', 'amarellano@mymail.mapua.edu.ph', 'None', 'Is alcohol allowed?', 'Dec 4, 2026 at 3:21 PM'],
+      ['Johanne Emmanuel Lorca', '1-CON24', 'Sure going!', '9476192013', 'jeblorca@mymail.mapua.edu.ph', 'None', 'None', 'Dec 4, 2026, 21:27'],
+      ['John Gabriel Panaga', '1-CON24', 'Sure going!', '0939 724 2276', 'jgapanaga@mymail.mapua.edu.ph', 'None', 'None', 'Dec 4, 2026, 21:30'],
+      ['RAELPH FRANCHESKA S. RIZON', '1-CON25', 'Sure going!', '9171175336', 'rfsrizon@mymail.mapua.edu.ph', 'None', 'None', 'Dec 4, 2026 at 10:18 PM'],
+      ['King James Pocholo S. Mariano', '1-CON25', 'Sure going!', '9924552571', 'kjpsmariano@mymail.mapua.edu.ph', 'None', 'Leaving before 8 PM due to prior plans', 'Dec 4, 2026 at 11:17 PM'],
+      ['Iana Cyrene Tan', '1-CON24', 'Sure going!', '9159313242', 'icdtan@mymail.mapua.edu.ph', 'None', 'None', 'Dec 5, 2026 at 9:35 AM'],
+      ['Maria Anica Dionne D. Costes', '1-CON24', 'Sure going!', '9761471536', 'maddcostes@mymail.mapua.edu.ph', 'None', 'None', 'Dec 5, 2026, 10:12'],
+      ['Julia B. Eusebio', '2-CON34', 'Sure going!', '9153151752', 'jbeusebio@mymail.mapua.edu.ph', 'None', 'None', 'Dec 5, 2026, 10:12'],
+      ['Rossel G. Tobias', '2-CON34', 'Sure going!', '9171255821', 'rgtobias210@gmail.com', 'None', 'None', 'Dec 5, 2026 at 12:58 PM'],
+      ['Cachuela, Aleeyah Therese Anne', '1-CON25', 'Sure going!', '9474634816', 'ataccachuela@mymail.mapua.edu.ph', 'None', 'None', 'Dec 5, 2026, 13:44'],
+      ['Rianna Chriztine S. Jose', '3-CON13', 'Sure going!', '9292649304', 'rcsjose@mymail.mapua.edu.ph', 'None', 'None', 'Dec 5, 2026, 14:33'],
+      ['Abuzo, Nicole M.', '2-CON33', 'Sure going!', '9610668861', 'nicolemirasol549@gmail.com', 'None', 'None', 'Dec 5, 2026 at 6:01 PM'],
+      ['MIGUEL JOACHIM PESIGAN DIZON', '1-CON25', 'Sure going!', '99384365043', 'migueljoachimdizon@gmail.com', 'None', 'None', 'Dec 5, 2026, 22:54'],
+      ['Lauren Jessica Jardiolin', '1-CON26', 'Sure going!', '9167085939', 'ljtjardiolin@mymail.mapua.edu.ph', 'None', 'None', 'Dec 6, 2026 at 12:40 PM'],
+      ['Hannah Delos Reyes', '3-CON13', 'Sure going!', '9912348487', 'hndelosreyes@mymail.mapua.edu', 'None', 'None', 'Dec 6, 2026 at 3:34 PM'],
+      ['Marcus Driz', '2-CON35', 'Sure going!', '9567997632', 'mdmdriz@mymail.mapua.edu.ph', 'N/A', 'N/A', 'Dec 6, 2026, 16:01'],
+      ['Eloisa binalit', '3-CON13', 'Sure going!', '9270789152', 'empbinalit@mymail.mapua.edu.ph', 'None', 'None', 'Dec 6, 2026 at 10:27 PM'],
+      ['Bongcac, Nicole Mae A.', '3-CON14', 'Sure going!', '9189930246', 'nmqbongcac@mymail.mapua.edu.ph', 'None', 'None', 'Dec 6, 2026 at 10:41 PM'],
+      ['Avnit Gill', '3-CON13', 'Sure going!', '9764723699', 'akgill@mymail.mapua.edu.ph', 'None', 'None', 'Dec 7, 2026 at 12:30 AM'],
+      ['Perez,Joshua', '3-CON13', 'Sure going!', '9616812997', 'jvperez@mymail.mapua.edu.ph', 'None', 'None', 'Dec 7, 2026, 00:30'],
+      ['Javier Isaih Almonte', '3-CON13', 'Sure going!', '9957950242', 'jigalmonte@mymail.mapua.edu.ph', 'None', 'Requests per-class food distribution and lower fee', 'Dec 7, 2026 at 12:40 AM'],
+    ];
+
+    /**
+     * Normalize section strings such as "1 - CON24" or "1 con24" -> "1-CON24".
+     */
+    function normalizeSection(raw) {
+      const cleaned = String(raw || '')
+        .trim()
+        .toUpperCase()
+        .replace(/\s*[-–—]\s*/g, '-')
+        .replace(/\s+/g, ' ');
+      const match = cleaned.match(/^([1-4])\s*[-\s]\s*(.+)$/);
+      if (match) {
+        return `${match[1]}-${match[2].replace(/\s+/g, '')}`;
+      }
+      return cleaned || 'UNASSIGNED';
+    }
+
+    /**
+     * Extract numeric year level (1..4) from the leading digit of normalized section.
+     */
+    function extractYear(section) {
+      const norm = normalizeSection(section);
+      const match = norm.match(/^([1-4])\b/);
+      return match ? Number(match[1]) : 99;
+    }
+
+    /**
+     * Normalize RSVP status into one of the three exact labels.
+     */
+    function normalizeStatus(raw) {
+      const s = String(raw || '').trim().toLowerCase();
+      if (s.includes('unsure') || s.includes('try') || s.includes('maybe')) {
+        return 'Unsure, but will try!';
+      }
+      if (s.includes("can't") || s.includes('cant') || s.includes('not going') || s.includes('no')) {
+        return "Can't make it!";
+      }
+      return 'Sure going!';
+    }
+
+    /**
+     * Strict dietary check: anything other than blank, "None", or "N/A".
+     */
+    function hasDietaryRestriction(note) {
+      const cleaned = String(note || '').trim().toLowerCase();
+      if (!cleaned) return false;
+      return cleaned !== 'none' && cleaned !== 'n/a' && cleaned !== 'na';
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function statusStyles(status) {
+      if (status === 'Sure going!') {
+        return {
+          rowBg: 'bg-emerald-50/45 hover:bg-emerald-50/80',
+          borderLeft: 'border-l-4 border-l-emerald-500',
+          badge: 'bg-emerald-100 text-emerald-900 border-emerald-300',
+          dot: 'bg-emerald-600',
+        };
+      }
+      if (status === 'Unsure, but will try!') {
+        return {
+          rowBg: 'bg-amber-50/55 hover:bg-amber-50/90',
+          borderLeft: 'border-l-4 border-l-amber-400',
+          badge: 'bg-amber-100 text-amber-900 border-amber-300',
+          dot: 'bg-amber-500',
+        };
+      }
+      return {
+        rowBg: 'bg-rose-50/55 hover:bg-rose-50/90',
+        borderLeft: 'border-l-4 border-l-rose-500',
+        badge: 'bg-rose-100 text-rose-900 border-rose-300',
+        dot: 'bg-rose-600',
+      };
+    }
+
+    function toRecord(arr, index) {
+      const section = normalizeSection(arr[1]);
+      return {
+        id: `seed-${String(index + 1).padStart(3, '0')}`,
+        name: String(arr[0] || '').trim(),
+        section,
+        year: extractYear(section),
+        status: normalizeStatus(arr[2]),
+        mobile: String(arr[3] || '').trim(),
+        email: String(arr[4] || '').trim(),
+        dietary: String(arr[5] || 'None').trim() || 'None',
+        concerns: String(arr[6] || 'None').trim() || 'None',
+        timestamp: String(arr[7] || '').trim(),
+        createdAt: index + 1,
+      };
+    }
+
+    const state = {
+      records: PRELOADED_ROWS.map(toRecord),
+      activeTab: 'roster', // 'roster' | 'dietary'
+      selectedYear: 'ALL', // 'ALL' | 1 | 2 | 3 | 4 | 99
+      selectedSection: 'ALL',
+      search: '',
+      editingDietaryId: null,
+      confirmDeleteId: null,
+      liveMode: false,
+    };
+
+    let db = null;
+    let user = null;
+    let colRef = null;
+
+    function showToast(message) {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function setSyncBadge(text, isLive) {
+      const badge = document.getElementById('syncBadge');
+      badge.className = isLive
+        ? 'inline-flex items-center gap-1.5 font-medium text-emerald-700'
+        : 'inline-flex items-center gap-1.5 font-medium text-amber-700';
+      badge.innerHTML = `<span class="w-2 h-2 rounded-full ${isLive ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}"></span>${escapeHtml(text)}`;
+    }
+
+    async function initRealtimeStore() {
+      try {
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          setSyncBadge('Session mode (add Firebase config for multi-device live sync)', false);
+          renderAll();
+          return;
+        }
+
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          user = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          user = cred.user;
+        }
+
+        if (!user) return;
+
+        colRef = collection(db, 'artifacts', appId, 'public', 'data', 'son_christmas_rsvps');
+
+        // Preload the 41 normalized records only if the collection is empty.
+        const existingSnap = await getDocs(colRef);
+        if (existingSnap.empty) {
+          const seeded = PRELOADED_ROWS.map(toRecord);
+          await Promise.all(
+            seeded.map((rec) => {
+              const { id, ...payload } = rec;
+              return setDoc(doc(colRef, id), payload);
+            })
+          );
+        }
+
+        state.liveMode = true;
+        setSyncBadge('Live sync active', true);
+
+        onSnapshot(
+          colRef,
+          (snapshot) => {
+            const list = [];
+            snapshot.forEach((docSnap) => {
+              const d = docSnap.data() || {};
+              const section = normalizeSection(d.section);
+              list.push({
+                id: docSnap.id,
+                name: String(d.name || '').trim(),
+                section,
+                year: extractYear(section),
+                status: normalizeStatus(d.status),
+                mobile: String(d.mobile || '').trim(),
+                email: String(d.email || '').trim(),
+                dietary: String(d.dietary || 'None').trim() || 'None',
+                concerns: String(d.concerns || 'None').trim() || 'None',
+                timestamp: String(d.timestamp || '').trim(),
+                createdAt: Number(d.createdAt || Date.now()),
+              });
+            });
+            list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0) || a.name.localeCompare(b.name));
+            state.records = list;
+            renderAll();
+          },
+          (err) => {
+            console.error('Realtime listener error:', err);
+            setSyncBadge('Live listener error — showing last state', false);
+          }
+        );
+      } catch (err) {
+        console.error('Store initialization error:', err);
+        setSyncBadge('Session mode active', false);
+        renderAll();
+      }
+    }
+
+    async function createRecord(record) {
+      const section = normalizeSection(record.section);
+      const payload = {
+        name: record.name.trim(),
+        section,
+        year: extractYear(section),
+        status: normalizeStatus(record.status),
+        mobile: (record.mobile || '').trim(),
+        email: (record.email || '').trim(),
+        dietary: (record.dietary || '').trim() || 'None',
+        concerns: (record.concerns || '').trim() || 'None',
+        timestamp:
+          record.timestamp ||
+          new Date().toLocaleString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit',
+          }),
+        createdAt: Date.now() + Math.random(),
+      };
+
+      if (state.liveMode && colRef && user) {
+        await addDoc(colRef, payload);
+      } else {
+        state.records.push({ id: `local-${crypto.randomUUID()}`, ...payload });
+        renderAll();
+      }
+    }
+
+    async function updateRecordFields(id, updates) {
+      if (state.liveMode && colRef && user) {
+        await updateDoc(doc(colRef, id), updates);
+      } else {
+        const idx = state.records.findIndex((r) => r.id === id);
+        if (idx !== -1) {
+          state.records[idx] = { ...state.records[idx], ...updates };
+          renderAll();
+        }
+      }
+    }
+
+    async function removeRecord(id) {
+      if (state.liveMode && colRef && user) {
+        await deleteDoc(doc(colRef, id));
+      } else {
+        state.records = state.records.filter((r) => r.id !== id);
+        renderAll();
+      }
+    }
+
+    function computeCounts(records) {
+      let sure = 0;
+      let unsure = 0;
+      let cant = 0;
+      let dietary = 0;
+      for (const r of records) {
+        if (r.status === 'Sure going!') sure += 1;
+        else if (r.status === 'Unsure, but will try!') unsure += 1;
+        else cant += 1;
+        if (hasDietaryRestriction(r.dietary)) dietary += 1;
+      }
+      return { total: records.length, sure, unsure, cant, dietary };
+    }
+
+    function getAllSections() {
+      const set = new Set(state.records.map((r) => normalizeSection(r.section)));
+      return Array.from(set).sort((a, b) => {
+        const ya = extractYear(a);
+        const yb = extractYear(b);
+        if (ya !== yb) return ya - yb;
+        return a.localeCompare(b);
+      });
+    }
+
+    function getFilteredRecords({ ignoreSearch = false } = {}) {
+      const q = state.search.trim().toLowerCase();
+      return state.records.filter((r) => {
+        if (state.selectedYear !== 'ALL' && r.year !== state.selectedYear) return false;
+        if (state.selectedSection !== 'ALL' && r.section !== state.selectedSection) return false;
+        if (!ignoreSearch && q) {
+          const hay = `${r.name} ${r.section} ${r.email} ${r.mobile} ${r.dietary} ${r.concerns}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function syncFormSectionOptions() {
+      const select = document.getElementById('inputSectionSelect');
+      const current = select.value;
+      const sections = getAllSections();
+      select.innerHTML =
+        sections.map((sec) => `<option value="${escapeHtml(sec)}">${escapeHtml(sec)}</option>`).join('') +
+        `<option value="__CUSTOM__">+ Custom section…</option>`;
+      if (current && (sections.includes(current) || current === '__CUSTOM__')) {
+        select.value = current;
+      }
+    }
+
+    function renderTopStats() {
+      const scoped = getFilteredRecords();
+      const active = computeCounts(scoped);
+      const batch = computeCounts(state.records);
+      const isFiltered =
+        state.selectedYear !== 'ALL' ||
+        state.selectedSection !== 'ALL' ||
+        state.search.trim().length > 0;
+
+      document.getElementById('statHeadCount').textContent = active.sure;
+      document.getElementById('statTotal').textContent = active.total;
+      document.getElementById('statSure').textContent = active.sure;
+      document.getElementById('statUnsure').textContent = active.unsure;
+      document.getElementById('statCant').textContent = active.cant;
+      document.getElementById('statDietary').textContent = active.dietary;
+      document.getElementById('tabDietaryCount').textContent = computeCounts(
+        getFilteredRecords()
+      ).dietary;
+
+      document.getElementById('headCountBatch').textContent = isFiltered ? `Batch: ${batch.sure}` : '';
+      document.getElementById('sureBatch').textContent = isFiltered ? `All: ${batch.sure}` : '';
+      document.getElementById('unsureBatch').textContent = isFiltered ? `All: ${batch.unsure}` : '';
+      document.getElementById('cantBatch').textContent = isFiltered ? `All: ${batch.cant}` : '';
+      document.getElementById('dietaryBatch').textContent = isFiltered ? `All: ${batch.dietary}` : '';
+
+      const parts = [];
+      parts.push(state.selectedYear === 'ALL' ? 'All Years' : YEAR_LABELS[state.selectedYear] || `Year ${state.selectedYear}`);
+      if (state.selectedSection !== 'ALL') parts.push(state.selectedSection);
+      if (state.search.trim()) parts.push(`"${state.search.trim()}"`);
+      document.getElementById('scopeLabel').textContent = `Showing: ${parts.join(' · ')}`;
+    }
+
+    function renderFilters() {
+      const yearsPresent = Array.from(new Set(state.records.map((r) => r.year))).sort((a, b) => a - b);
+      const yearPills = document.getElementById('yearPills');
+
+      const makeYearPill = (value, label, count) => {
+        const active = state.selectedYear === value;
+        return `
+          <button
+            type="button"
+            data-year="${value}"
+            class="px-3 py-1.5 rounded-full text-xs font-semibold transition border ${
+              active
+                ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+            }"
+          >
+            ${escapeHtml(label)} <span class="opacity-75 tabular-nums">(${count})</span>
+          </button>
+        `;
+      };
+
+      yearPills.innerHTML =
+        makeYearPill('ALL', 'All Years', state.records.length) +
+        yearsPresent
+          .map((y) =>
+            makeYearPill(
+              y,
+              YEAR_LABELS[y] || `Year ${y}`,
+              state.records.filter((r) => r.year === y).length
+            )
+          )
+          .join('');
+
+      const sections = getAllSections().filter(
+        (sec) => state.selectedYear === 'ALL' || extractYear(sec) === state.selectedYear
+      );
+
+      if (state.selectedSection !== 'ALL' && !sections.includes(state.selectedSection)) {
+        state.selectedSection = 'ALL';
+      }
+
+      const dropdown = document.getElementById('sectionDropdown');
+      dropdown.innerHTML =
+        `<option value="ALL">All Sections (${sections.length})</option>` +
+        sections
+          .map((sec) => {
+            const count = state.records.filter((r) => r.section === sec).length;
+            return `<option value="${escapeHtml(sec)}">${escapeHtml(sec)} (${count})</option>`;
+          })
+          .join('');
+      dropdown.value = state.selectedSection;
+
+      const sectionPills = document.getElementById('sectionPills');
+      const makeSectionPill = (value, label, count) => {
+        const active = state.selectedSection === value;
+        return `
+          <button
+            type="button"
+            data-section="${escapeHtml(value)}"
+            class="px-3 py-1.5 rounded-full text-xs font-semibold transition border ${
+              active
+                ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'
+            }"
+          >
+            ${escapeHtml(label)} <span class="opacity-75 tabular-nums">(${count})</span>
+          </button>
+        `;
+      };
+
+      sectionPills.innerHTML =
+        makeSectionPill(
+          'ALL',
+          'All Sections',
+          state.records.filter((r) => state.selectedYear === 'ALL' || r.year === state.selectedYear).length
+        ) +
+        sections
+          .map((sec) =>
+            makeSectionPill(
+              sec,
+              sec,
+              state.records.filter((r) => r.section === sec).length
+            )
+          )
+          .join('');
+    }
+
+    function renderSectionBreakdown() {
+      const panel = document.getElementById('sectionBreakdownPanel');
+      if (state.selectedSection === 'ALL') {
+        panel.classList.add('hidden');
+        panel.innerHTML = '';
+        return;
+      }
+
+      const list = getFilteredRecords();
+      const counts = computeCounts(list);
+      const groups = [
+        {
+          title: 'Sure going!',
+          items: list.filter((r) => r.status === 'Sure going!'),
+          wrap: 'border-emerald-200 bg-emerald-50/70',
+          head: 'text-emerald-900',
+          pill: 'bg-emerald-600 text-white',
+        },
+        {
+          title: 'Unsure, but will try!',
+          items: list.filter((r) => r.status === 'Unsure, but will try!'),
+          wrap: 'border-amber-200 bg-amber-50/70',
+          head: 'text-amber-900',
+          pill: 'bg-amber-500 text-white',
+        },
+        {
+          title: "Can't make it!",
+          items: list.filter((r) => r.status === "Can't make it!"),
+          wrap: 'border-rose-200 bg-rose-50/70',
+          head: 'text-rose-900',
+          pill: 'bg-rose-600 text-white',
+        },
+        {
+          title: 'Dietary Restrictions',
+          items: list.filter((r) => hasDietaryRestriction(r.dietary)),
+          wrap: 'border-sky-200 bg-sky-50/80',
+          head: 'text-sky-900',
+          pill: 'bg-sky-600 text-white',
+        },
+      ];
+
+      panel.classList.remove('hidden');
+      panel.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">${escapeHtml(state.selectedSection)} — Section Breakdown</h2>
+            <p class="text-xs text-slate-500">
+              ${escapeHtml(YEAR_LABELS[extractYear(state.selectedSection)] || '')} · Head count: <strong>${counts.sure}</strong> / ${counts.total} respondents
+            </p>
+          </div>
+          <button
+            type="button"
+            data-section="ALL"
+            class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+          >
+            Back to all sections
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
+          ${groups
+            .map(
+              (g) => `
+              <div class="rounded-xl border ${g.wrap} p-3 flex flex-col gap-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold ${g.head}">${escapeHtml(g.title)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums ${g.pill}">${g.items.length}</span>
+                </div>
+                ${
+                  g.items.length === 0
+                    ? `<p class="text-xs text-slate-500 italic">None in this group</p>`
+                    : `<ul class="space-y-1.5">
+                        ${g.items
+                          .map((r) => {
+                            const hasDiet = hasDietaryRestriction(r.dietary);
+                            return `
+                              <li class="rounded-lg bg-white/90 border border-slate-200/80 px-2.5 py-1.5 text-xs">
+                                <div class="font-semibold text-slate-900">${escapeHtml(r.name)}</div>
+                                ${
+                                  hasDiet
+                                    ? `<div class="mt-0.5 inline-block px-1.5 py-0.5 rounded bg-sky-100 text-sky-900 font-semibold text-[11px]">Dietary: ${escapeHtml(r.dietary)}</div>`
+                                    : ''
+                                }
+                              </li>
+                            `;
+                          })
+                          .join('')}
+                      </ul>`
+                }
+              </div>
+            `
+            )
+            .join('')}
+        </div>
+      `;
+    }
+
+    function groupByYearAndSection(records) {
+      const yearMap = new Map();
+      for (const r of records) {
+        if (!yearMap.has(r.year)) yearMap.set(r.year, new Map());
+        const secMap = yearMap.get(r.year);
+        if (!secMap.has(r.section)) secMap.set(r.section, []);
+        secMap.get(r.section).push(r);
+      }
+
+      return Array.from(yearMap.entries())
+        .sort((a, b) => a[0] - b[0])
+        .map(([year, secMap]) => ({
+          year,
+          label: YEAR_LABELS[year] || `Year ${year}`,
+          sections: Array.from(secMap.entries())
+            .sort((a, b) => a[0].localeCompare(b[0]))
+            .map(([section, items]) => ({ section, items })),
+        }));
+    }
+
+    function renderAttendeeRow(r) {
+      const style = statusStyles(r.status);
+      const dietFlag = hasDietaryRestriction(r.dietary);
+      const isEditingDiet = state.editingDietaryId === r.id;
+      const isConfirmDelete = state.confirmDeleteId === r.id;
+
+      return `
+        <div class="${style.rowBg} ${style.borderLeft} px-3.5 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3 transition">
+          <div class="min-w-0 space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-bold text-sm text-slate-900">${escapeHtml(r.name)}</span>
+              <span class="px-2 py-0.5 rounded-full border text-[11px] font-bold ${style.badge}">
+                ${escapeHtml(r.status)}
+              </span>
+              ${
+                dietFlag
+                  ? `<span class="px-2 py-0.5 rounded-full border border-sky-300 bg-sky-100 text-sky-900 text-[11px] font-bold">
+                      Dietary: ${escapeHtml(r.dietary)}
+                    </span>`
+                  : ''
+              }
+            </div>
+
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
+              ${r.mobile ? `<span>${escapeHtml(r.mobile)}</span>` : ''}
+              ${r.email ? `<span class="break-all">${escapeHtml(r.email)}</span>` : ''}
+              ${r.timestamp ? `<span class="text-slate-400">${escapeHtml(r.timestamp)}</span>` : ''}
+            </div>
+
+            ${
+              r.concerns && !['none', 'n/a'].includes(r.concerns.toLowerCase())
+                ? `<div class="text-xs text-slate-700"><span class="font-semibold">Note:</span> ${escapeHtml(r.concerns)}</div>`
+                : ''
+            }
+
+            ${
+              isEditingDiet
+                ? `
+                  <form data-diet-form="${escapeHtml(r.id)}" class="mt-2 flex flex-wrap items-center gap-2">
+                    <input
+                      type="text"
+                      name="dietary"
+                      value="${escapeHtml(r.dietary === 'None' ? '' : r.dietary)}"
+                      placeholder="Blank or None clears dietary highlight"
+                      class="flex-1 min-w-[200px] rounded-lg border border-sky-400 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-sky-600"
+                    />
+                    <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-bold hover:bg-sky-700">Save</button>
+                    <button type="button" data-cancel-diet class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700">Cancel</button>
+                  </form>
+                `
+                : ''
+            }
+          </div>
+
+          <!-- Inline Controls -->
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <select
+              aria-label="Change status for ${escapeHtml(r.name)}"
+              data-status-id="${escapeHtml(r.id)}"
+              class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900"
+            >
+              ${STATUS_OPTIONS.map(
+                (opt) => `<option value="${escapeHtml(opt)}" ${opt === r.status ? 'selected' : ''}>${escapeHtml(opt)}</option>`
+              ).join('')}
+            </select>
+
+            <button
+              type="button"
+              data-edit-diet="${escapeHtml(r.id)}"
+              class="px-2.5 py-1.5 rounded-xl border border-sky-300 bg-sky-50 text-sky-900 text-xs font-semibold hover:bg-sky-100 transition"
+            >
+              Edit Dietary
+            </button>
+
+            ${
+              isConfirmDelete
+                ? `
+                  <button
+                    type="button"
+                    data-confirm-delete="${escapeHtml(r.id)}"
+                    class="px-2.5 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700"
+                  >
+                    Confirm Delete
+                  </button>
+                  <button
+                    type="button"
+                    data-cancel-delete
+                    class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700"
+                  >
+                    Cancel
+                  </button>
+                `
+                : `
+                  <button
+                    type="button"
+                    data-ask-delete="${escapeHtml(r.id)}"
+                    class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-slate-600 text-xs font-semibold hover:text-rose-700 hover:border-rose-300 transition"
+                  >
+                    Delete
+                  </button>
+                `
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMainContent() {
+      const container = document.getElementById('mainContent');
+      const tabRoster = document.getElementById('tabRoster');
+      const tabDietary = document.getElementById('tabDietary');
+
+      if (state.activeTab === 'roster') {
+        tabRoster.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-slate-900 shadow-sm';
+        tabDietary.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-sky-800 hover:text-sky-950 inline-flex items-center gap-1.5';
+      } else {
+        tabRoster.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900';
+        tabDietary.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-sky-600 text-white shadow-sm inline-flex items-center gap-1.5';
+      }
+
+      const filtered = getFilteredRecords();
+      const source =
+        state.activeTab === 'dietary'
+          ? filtered.filter((r) => hasDietaryRestriction(r.dietary))
+          : filtered;
+
+      if (source.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-2xl border border-slate-200 bg-white p-8 text-center space-y-2">
+            <h3 class="text-base font-bold text-slate-900">
+              ${
+                state.activeTab === 'dietary'
+                  ? 'No dietary restrictions in this view yet'
+                  : 'No matching RSVPs found'
+              }
+            </h3>
+            <p class="text-xs text-slate-500">
+              ${
+                state.activeTab === 'dietary'
+                  ? 'Entries marked blank, "None", or "N/A" are excluded. Add or edit a dietary note to see it highlighted in blue.'
+                  : 'Try clearing your search or switching year/section filters.'
+              }
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      const grouped = groupByYearAndSection(source);
+
+      container.innerHTML = grouped
+        .map((yr) => {
+          const yrItems = yr.sections.flatMap((s) => s.items);
+          const yrCounts = computeCounts(yrItems);
+          return `
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-900">${escapeHtml(yr.label)}</h2>
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 tabular-nums">${yrCounts.sure} Sure</span>
+                  <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 tabular-nums">${yrCounts.unsure} Unsure</span>
+                  <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 tabular-nums">${yrCounts.cant} Can't</span>
+                  <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 tabular-nums">${yrCounts.dietary} Dietary</span>
+                </div>
+              </div>
+
+              ${yr.sections
+                .map((sec) => {
+                  const sc = computeCounts(sec.items);
+                  return `
+                    <div class="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
+                      <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                          <button
+                            type="button"
+                            data-section="${escapeHtml(sec.section)}"
+                            class="text-sm font-extrabold text-slate-900 hover:text-emerald-700 transition"
+                          >
+                            ${escapeHtml(sec.section)}
+                          </button>
+                          <span class="text-xs font-medium text-slate-500 tabular-nums">${sc.total} ${sc.total === 1 ? 'person' : 'people'}</span>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold tabular-nums">
+                          <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900">${sc.sure}</span>
+                          <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">${sc.unsure}</span>
+                          <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-900">${sc.cant}</span>
+                          <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900">${sc.dietary} dietary</span>
+                        </div>
+                      </div>
+
+                      <div class="divide-y divide-slate-200">
+                        ${sec.items.map(renderAttendeeRow).join('')}
+                      </div>
+                    </div>
+                  `;
+                })
+                .join('')}
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderAll() {
+      syncFormSectionOptions();
+      renderTopStats();
+      renderFilters();
+      renderSectionBreakdown();
+      renderMainContent();
+    }
+
+    function parseBulkLine(line) {
+      if (line.includes('\t')) {
+        return line.split('\t').map((s) => s.trim());
+      }
+      const cols = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i += 1) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            cur += '"';
+            i += 1;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          cols.push(cur.trim());
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      cols.push(cur.trim());
+      return cols;
+    }
+
+    function exportCsv() {
+      const headers = ['Name', 'Year', 'Section', 'Status', 'Dietary Restriction', 'Dietary Notes', 'Mobile', 'Email', 'Concerns', 'Timestamp'];
+      const rows = getFilteredRecords().map((r) => [
+        r.name,
+        YEAR_LABELS[r.year] || r.year,
+        r.section,
+        r.status,
+        hasDietaryRestriction(r.dietary) ? 'Yes' : 'No',
+        r.dietary,
+        r.mobile,
+        r.email,
+        r.concerns,
+        r.timestamp,
+      ]);
+
+      const csv = [headers, ...rows]
+        .map((row) => row.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'son-christmas-party-rsvps.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('CSV exported');
+    }
+
+    // Event bindings
+    document.getElementById('inputSectionSelect').addEventListener('change', (e) => {
+      const custom = document.getElementById('inputCustomSection');
+      if (e.target.value === '__CUSTOM__') {
+        custom.classList.remove('hidden');
+        custom.required = true;
+        custom.focus();
+      } else {
+        custom.classList.add('hidden');
+        custom.required = false;
+      }
+    });
+
+    document.getElementById('addRsvpForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('inputName').value.trim();
+      const selectVal = document.getElementById('inputSectionSelect').value;
+      const customVal = document.getElementById('inputCustomSection').value.trim();
+      const section = selectVal === '__CUSTOM__' ? customVal : selectVal;
+      const status = document.getElementById('inputStatus').value;
+      const dietary = document.getElementById('inputDietary').value.trim();
+      const mobile = document.getElementById('inputMobile').value.trim();
+      const email = document.getElementById('inputEmail').value.trim();
+      const concerns = document.getElementById('inputConcerns').value.trim();
+
+      if (!name || !section) return;
+
+      await createRecord({ name, section, status, dietary, mobile, email, concerns });
+      e.target.reset();
+      document.getElementById('inputCustomSection').classList.add('hidden');
+      document.getElementById('inputCustomSection').required = false;
+      showToast(`Added ${name} (${normalizeSection(section)})`);
+    });
+
+    document.getElementById('tabRoster').addEventListener('click', () => {
+      state.activeTab = 'roster';
+      renderAll();
+    });
+
+    document.getElementById('tabDietary').addEventListener('click', () => {
+      state.activeTab = 'dietary';
+      renderAll();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.search = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+      state.selectedYear = 'ALL';
+      state.selectedSection = 'ALL';
+      state.search = '';
+      document.getElementById('searchInput').value = '';
+      renderAll();
+    });
+
+    document.getElementById('sectionDropdown').addEventListener('change', (e) => {
+      state.selectedSection = e.target.value;
+      renderAll();
+    });
+
+    document.addEventListener('click', async (e) => {
+      const yearBtn = e.target.closest('[data-year]');
+      if (yearBtn) {
+        const val = yearBtn.getAttribute('data-year');
+        state.selectedYear = val === 'ALL' ? 'ALL' : Number(val);
+        state.selectedSection = 'ALL';
+        renderAll();
+        return;
+      }
+
+      const secBtn = e.target.closest('[data-section]');
+      if (secBtn) {
+        const sec = secBtn.getAttribute('data-section');
+        state.selectedSection = sec;
+        if (sec !== 'ALL') {
+          state.selectedYear = extractYear(sec);
+        }
+        renderAll();
+        return;
+      }
+
+      const editDietBtn = e.target.closest('[data-edit-diet]');
+      if (editDietBtn) {
+        state.editingDietaryId = editDietBtn.getAttribute('data-edit-diet');
+        renderMainContent();
+        return;
+      }
+
+      if (e.target.closest('[data-cancel-diet]')) {
+        state.editingDietaryId = null;
+        renderMainContent();
+        return;
+      }
+
+      const askDel = e.target.closest('[data-ask-delete]');
+      if (askDel) {
+        state.confirmDeleteId = askDel.getAttribute('data-ask-delete');
+        renderMainContent();
+        return;
+      }
+
+      if (e.target.closest('[data-cancel-delete]')) {
+        state.confirmDeleteId = null;
+        renderMainContent();
+        return;
+      }
+
+      const confirmDel = e.target.closest('[data-confirm-delete]');
+      if (confirmDel) {
+        const id = confirmDel.getAttribute('data-confirm-delete');
+        state.confirmDeleteId = null;
+        await removeRecord(id);
+        showToast('Entry removed');
+      }
+    });
+
+    document.addEventListener('change', async (e) => {
+      const statusSel = e.target.closest('[data-status-id]');
+      if (statusSel) {
+        const id = statusSel.getAttribute('data-status-id');
+        await updateRecordFields(id, { status: statusSel.value });
+        showToast(`Updated status to "${statusSel.value}"`);
+      }
+    });
+
+    document.addEventListener('submit', async (e) => {
+      const dietForm = e.target.closest('[data-diet-form]');
+      if (dietForm) {
+        e.preventDefault();
+        const id = dietForm.getAttribute('data-diet-form');
+        const val = dietForm.elements.dietary.value.trim() || 'None';
+        state.editingDietaryId = null;
+        await updateRecordFields(id, { dietary: val });
+        showToast('Dietary note updated');
+      }
+    });
+
+    // Bulk import modal
+    const bulkModal = document.getElementById('bulkModal');
+    const closeBulk = () => bulkModal.classList.add('hidden');
+    document.getElementById('openBulkBtn').addEventListener('click', () => bulkModal.classList.remove('hidden'));
+    document.getElementById('closeBulkBtn').addEventListener('click', closeBulk);
+    document.getElementById('cancelBulkBtn').addEventListener('click', closeBulk);
+
+    document.getElementById('confirmBulkBtn').addEventListener('click', async () => {
+      const raw = document.getElementById('bulkTextarea').value;
+      const lines = raw
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+
+      let imported = 0;
+      for (const line of lines) {
+        const cols = parseBulkLine(line);
+        if (!cols[0] || !cols[1]) continue;
+        if (cols[0].toLowerCase() === 'name' && cols[1].toLowerCase().includes('section')) continue;
+        await createRecord({
+          name: cols[0],
+          section: cols[1],
+          status: cols[2] || 'Sure going!',
+          mobile: cols[3] || '',
+          email: cols[4] || '',
+          dietary: cols[5] || 'None',
+          concerns: cols[6] || 'None',
+          timestamp: cols[7] || '',
+        });
+        imported += 1;
+      }
+
+      document.getElementById('bulkTextarea').value = '';
+      closeBulk();
+      showToast(imported ? `Imported ${imported} row${imported === 1 ? '' : 's'}` : 'No valid rows found');
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
+
+    // Boot
+    renderAll();
+    initRealtimeStore();
+  </script>
+</body>
+</html>
