@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SON Christmas Party — Live RSVP Dashboard</title>
+  <title>SON Christmas Party — Live RSVP &amp; Attendance Dashboard</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -32,7 +32,7 @@
           </div>
           <div class="min-w-0">
             <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">
-              SON Christmas Party — Live RSVP
+              SON Christmas Party — Live RSVP &amp; Check-In/Out
             </h1>
             <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
               <span id="syncBadge" class="inline-flex items-center gap-1.5 font-medium text-emerald-700">
@@ -59,34 +59,61 @@
             type="button"
             class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 active:scale-[0.99] transition"
           >
-            Export CSV
+            Export Attendance CSV
           </button>
           <a
             href="#addRsvpCard"
             id="jumpAddBtn"
             class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-slate-900 text-white hover:bg-slate-800 active:scale-[0.99] transition shadow-sm"
           >
-            + Add RSVP
+            + Walk-In / RSVP
           </a>
         </div>
       </div>
 
-      <!-- 5 Live Metric Cards: Head Count + 4 Color-Coded Groups -->
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+      <!-- 7 Live Metric Cards: Head Count + 4 RSVP Groups + Check-In / Check-Out -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
         <!-- Live Head Count -->
-        <div class="col-span-2 sm:col-span-1 rounded-xl border border-slate-200 bg-slate-900 text-white px-3 py-2.5">
+        <div class="col-span-2 sm:col-span-1 rounded-xl border border-slate-200 bg-slate-900 text-white px-3 py-2">
           <div class="flex items-center justify-between text-[11px] font-medium text-slate-300">
-            <span>Live Head Count</span>
+            <span>RSVP Head Count</span>
             <span id="headCountBatch" class="text-slate-400"></span>
           </div>
-          <div class="mt-0.5 flex items-baseline gap-2">
-            <span id="statHeadCount" class="text-2xl font-extrabold tabular-nums">0</span>
-            <span class="text-xs text-slate-300">of <span id="statTotal" class="font-semibold tabular-nums">0</span> replies</span>
+          <div class="mt-0.5 flex items-baseline gap-1.5">
+            <span id="statHeadCount" class="text-xl sm:text-2xl font-extrabold tabular-nums">0</span>
+            <span class="text-[11px] text-slate-300">of <span id="statTotal" class="font-semibold tabular-nums">0</span></span>
           </div>
         </div>
 
+        <!-- Purple: Checked In (Currently Inside / Arrived) -->
+        <div class="rounded-xl border border-purple-200 bg-purple-50 px-3 py-2">
+          <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-purple-800">
+            <span class="inline-flex items-center gap-1.5 truncate">
+              <span class="w-2 h-2 rounded-full bg-purple-600 shrink-0"></span>
+              Checked In
+            </span>
+            <span id="checkedInBatch" class="text-[11px] font-medium text-purple-700/80 tabular-nums"></span>
+          </div>
+          <div class="mt-0.5 flex items-baseline gap-1.5">
+            <span id="statCheckedIn" class="text-xl sm:text-2xl font-extrabold text-purple-900 tabular-nums">0</span>
+            <span class="text-[11px] text-purple-700">(<span id="statInsideNow" class="font-bold tabular-nums">0</span> inside)</span>
+          </div>
+        </div>
+
+        <!-- Indigo: Checked Out -->
+        <div class="rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2">
+          <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-indigo-800">
+            <span class="inline-flex items-center gap-1.5 truncate">
+              <span class="w-2 h-2 rounded-full bg-indigo-600 shrink-0"></span>
+              Checked Out
+            </span>
+            <span id="checkedOutBatch" class="text-[11px] font-medium text-indigo-700/80 tabular-nums"></span>
+          </div>
+          <div id="statCheckedOut" class="mt-0.5 text-xl sm:text-2xl font-extrabold text-indigo-900 tabular-nums">0</div>
+        </div>
+
         <!-- Green: Sure going! -->
-        <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5">
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2">
           <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-emerald-800">
             <span class="inline-flex items-center gap-1.5 truncate">
               <span class="w-2 h-2 rounded-full bg-emerald-600 shrink-0"></span>
@@ -94,43 +121,43 @@
             </span>
             <span id="sureBatch" class="text-[11px] font-medium text-emerald-700/80 tabular-nums"></span>
           </div>
-          <div id="statSure" class="mt-0.5 text-2xl font-extrabold text-emerald-900 tabular-nums">0</div>
+          <div id="statSure" class="mt-0.5 text-xl sm:text-2xl font-extrabold text-emerald-900 tabular-nums">0</div>
         </div>
 
         <!-- Yellow: Unsure, but will try! -->
-        <div class="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5">
+        <div class="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2">
           <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-amber-800">
             <span class="inline-flex items-center gap-1.5 truncate">
               <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
-              Unsure, but will try!
+              Unsure
             </span>
             <span id="unsureBatch" class="text-[11px] font-medium text-amber-700/80 tabular-nums"></span>
           </div>
-          <div id="statUnsure" class="mt-0.5 text-2xl font-extrabold text-amber-900 tabular-nums">0</div>
+          <div id="statUnsure" class="mt-0.5 text-xl sm:text-2xl font-extrabold text-amber-900 tabular-nums">0</div>
         </div>
 
         <!-- Red: Can't make it! -->
-        <div class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5">
+        <div class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2">
           <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-rose-800">
             <span class="inline-flex items-center gap-1.5 truncate">
               <span class="w-2 h-2 rounded-full bg-rose-600 shrink-0"></span>
-              Can't make it!
+              Can't make it
             </span>
             <span id="cantBatch" class="text-[11px] font-medium text-rose-700/80 tabular-nums"></span>
           </div>
-          <div id="statCant" class="mt-0.5 text-2xl font-extrabold text-rose-900 tabular-nums">0</div>
+          <div id="statCant" class="mt-0.5 text-xl sm:text-2xl font-extrabold text-rose-900 tabular-nums">0</div>
         </div>
 
         <!-- Blue: Dietary Restrictions -->
-        <div class="col-span-2 sm:col-span-1 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2.5">
+        <div class="rounded-xl border border-sky-200 bg-sky-50 px-3 py-2">
           <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-sky-800">
             <span class="inline-flex items-center gap-1.5 truncate">
               <span class="w-2 h-2 rounded-full bg-sky-600 shrink-0"></span>
-              Dietary Restrictions
+              Dietary
             </span>
             <span id="dietaryBatch" class="text-[11px] font-medium text-sky-700/80 tabular-nums"></span>
           </div>
-          <div id="statDietary" class="mt-0.5 text-2xl font-extrabold text-sky-900 tabular-nums">0</div>
+          <div id="statDietary" class="mt-0.5 text-xl sm:text-2xl font-extrabold text-sky-900 tabular-nums">0</div>
         </div>
       </div>
     </div>
@@ -138,25 +165,25 @@
 
   <!-- Main Workspace -->
   <main class="max-w-7xl mx-auto px-3 sm:px-6 py-5 space-y-5">
-    <!-- Subtle Sample Note -->
+    <!-- Quick Attendance Guide & Legend -->
     <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-600">
       <p>
-        Initial preloaded rows are the <strong>41 sample entries</strong> imported from <span class="font-medium text-slate-800">SON - RSVP - CHRISTMAS PARTY</span> (section spacing normalized, e.g. <code class="px-1 py-0.5 rounded bg-slate-100">1 - CON24</code> → <code class="px-1 py-0.5 rounded bg-slate-100">1-CON24</code>). Paste remaining sheet rows anytime via <strong>Bulk Import</strong>.
+        <strong>Professor Attendance Log:</strong> Tap <strong>Check In</strong> upon arrival and <strong>Check Out</strong> upon departure to stamp exact times. Click <strong>Export Attendance CSV</strong> anytime for faculty records.
       </p>
       <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-        <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Green: Sure going!</span>
-        <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Yellow: Unsure</span>
-        <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">Red: Can't make it!</span>
-        <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">Blue: Dietary restriction</span>
+        <span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">Checked In</span>
+        <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Checked Out</span>
+        <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Sure going!</span>
+        <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">Dietary</span>
       </div>
     </div>
 
-    <!-- Prominent Add RSVP Form -->
+    <!-- Prominent Add RSVP / Walk-In Form -->
     <section id="addRsvpCard" class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
-          <h2 class="text-base font-bold text-slate-900">Add RSVP (Updates Live)</h2>
-          <p class="text-xs text-slate-500">Put your name down and counts, section groups, and dietary alerts update for everyone right away.</p>
+          <h2 class="text-base font-bold text-slate-900">Add RSVP or Walk-In Attendee (Updates Live)</h2>
+          <p class="text-xs text-slate-500">Add a student to the roster and optionally check them in immediately at the door.</p>
         </div>
         <span class="text-xs font-medium text-slate-500">Required: Name, Section, Status</span>
       </div>
@@ -247,13 +274,17 @@
           />
         </div>
 
-        <!-- Submit -->
-        <div class="flex items-end">
+        <!-- Submit + Immediate Check-In -->
+        <div class="flex flex-col justify-end gap-1.5">
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-purple-900 cursor-pointer select-none">
+            <input id="inputAutoCheckIn" type="checkbox" class="rounded border-slate-300 text-purple-600 focus:ring-purple-600" />
+            Check in immediately upon adding
+          </label>
           <button
             type="submit"
             class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm active:scale-[0.99] transition"
           >
-            Submit RSVP
+            Submit Entry
           </button>
         </div>
       </form>
@@ -269,7 +300,7 @@
             type="button"
             class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-slate-900 shadow-sm"
           >
-            Roster by Year &amp; Section
+            Roster &amp; Attendance
           </button>
           <button
             id="tabDietary"
@@ -287,7 +318,7 @@
             <input
               id="searchInput"
               type="search"
-              placeholder="Search name, email, dietary note…"
+              placeholder="Search name, section, email, dietary…"
               class="w-full rounded-xl border border-slate-300 pl-3.5 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
             />
           </div>
@@ -299,6 +330,12 @@
             Reset
           </button>
         </div>
+      </div>
+
+      <!-- Attendance Status Filter Pills -->
+      <div class="space-y-2">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Attendance Status</div>
+        <div id="attendancePills" class="flex flex-wrap gap-2"></div>
       </div>
 
       <!-- Year Filter Pills -->
@@ -383,6 +420,8 @@
       getDocs,
     } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
+    const LOCAL_STORAGE_KEY = 'son_christmas_party_attendance_v1';
+
     const STATUS_OPTIONS = [
       'Sure going!',
       'Unsure, but will try!',
@@ -441,9 +480,16 @@
       ['Javier Isaih Almonte', '3-CON13', 'Sure going!', '9957950242', 'jigalmonte@mymail.mapua.edu.ph', 'None', 'Requests per-class food distribution and lower fee', 'Dec 7, 2026 at 12:40 AM'],
     ];
 
-    /**
-     * Normalize section strings such as "1 - CON24" or "1 con24" -> "1-CON24".
-     */
+    function formatLiveTime(date = new Date()) {
+      return date.toLocaleString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        second: '2-digit',
+      });
+    }
+
     function normalizeSection(raw) {
       const cleaned = String(raw || '')
         .trim()
@@ -457,18 +503,12 @@
       return cleaned || 'UNASSIGNED';
     }
 
-    /**
-     * Extract numeric year level (1..4) from the leading digit of normalized section.
-     */
     function extractYear(section) {
       const norm = normalizeSection(section);
       const match = norm.match(/^([1-4])\b/);
       return match ? Number(match[1]) : 99;
     }
 
-    /**
-     * Normalize RSVP status into one of the three exact labels.
-     */
     function normalizeStatus(raw) {
       const s = String(raw || '').trim().toLowerCase();
       if (s.includes('unsure') || s.includes('try') || s.includes('maybe')) {
@@ -480,9 +520,6 @@
       return 'Sure going!';
     }
 
-    /**
-     * Strict dietary check: anything other than blank, "None", or "N/A".
-     */
     function hasDietaryRestriction(note) {
       const cleaned = String(note || '').trim().toLowerCase();
       if (!cleaned) return false;
@@ -504,7 +541,6 @@
           rowBg: 'bg-emerald-50/45 hover:bg-emerald-50/80',
           borderLeft: 'border-l-4 border-l-emerald-500',
           badge: 'bg-emerald-100 text-emerald-900 border-emerald-300',
-          dot: 'bg-emerald-600',
         };
       }
       if (status === 'Unsure, but will try!') {
@@ -512,14 +548,12 @@
           rowBg: 'bg-amber-50/55 hover:bg-amber-50/90',
           borderLeft: 'border-l-4 border-l-amber-400',
           badge: 'bg-amber-100 text-amber-900 border-amber-300',
-          dot: 'bg-amber-500',
         };
       }
       return {
         rowBg: 'bg-rose-50/55 hover:bg-rose-50/90',
         borderLeft: 'border-l-4 border-l-rose-500',
         badge: 'bg-rose-100 text-rose-900 border-rose-300',
-        dot: 'bg-rose-600',
       };
     }
 
@@ -536,13 +570,45 @@
         dietary: String(arr[5] || 'None').trim() || 'None',
         concerns: String(arr[6] || 'None').trim() || 'None',
         timestamp: String(arr[7] || '').trim(),
+        checkInTime: String(arr[8] || '').trim(),
+        checkOutTime: String(arr[9] || '').trim(),
         createdAt: index + 1,
       };
     }
 
+    function loadInitialRecords() {
+      try {
+        const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed.map((r) => ({
+              ...r,
+              section: normalizeSection(r.section),
+              year: extractYear(r.section),
+              checkInTime: String(r.checkInTime || '').trim(),
+              checkOutTime: String(r.checkOutTime || '').trim(),
+            }));
+          }
+        }
+      } catch (e) {
+        console.warn('Unable to read localStorage:', e);
+      }
+      return PRELOADED_ROWS.map(toRecord);
+    }
+
+    function saveLocalRecords(records) {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(records));
+      } catch (e) {
+        console.warn('Unable to write localStorage:', e);
+      }
+    }
+
     const state = {
-      records: PRELOADED_ROWS.map(toRecord),
+      records: loadInitialRecords(),
       activeTab: 'roster', // 'roster' | 'dietary'
+      attendanceFilter: 'ALL', // 'ALL' | 'NOT_CHECKED_IN' | 'CHECKED_IN' | 'CHECKED_OUT'
       selectedYear: 'ALL', // 'ALL' | 1 | 2 | 3 | 4 | 99
       selectedSection: 'ALL',
       search: '',
@@ -575,7 +641,7 @@
       try {
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
         if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-          setSyncBadge('Session mode (add Firebase config for multi-device live sync)', false);
+          setSyncBadge('Local auto-save active (session storage)', false);
           renderAll();
           return;
         }
@@ -597,7 +663,6 @@
 
         colRef = collection(db, 'artifacts', appId, 'public', 'data', 'son_christmas_rsvps');
 
-        // Preload the 41 normalized records only if the collection is empty.
         const existingSnap = await getDocs(colRef);
         if (existingSnap.empty) {
           const seeded = PRELOADED_ROWS.map(toRecord);
@@ -610,7 +675,7 @@
         }
 
         state.liveMode = true;
-        setSyncBadge('Live sync active', true);
+        setSyncBadge('Live multi-device sync active', true);
 
         onSnapshot(
           colRef,
@@ -630,11 +695,14 @@
                 dietary: String(d.dietary || 'None').trim() || 'None',
                 concerns: String(d.concerns || 'None').trim() || 'None',
                 timestamp: String(d.timestamp || '').trim(),
+                checkInTime: String(d.checkInTime || '').trim(),
+                checkOutTime: String(d.checkOutTime || '').trim(),
                 createdAt: Number(d.createdAt || Date.now()),
               });
             });
             list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0) || a.name.localeCompare(b.name));
             state.records = list;
+            saveLocalRecords(list);
             renderAll();
           },
           (err) => {
@@ -644,13 +712,14 @@
         );
       } catch (err) {
         console.error('Store initialization error:', err);
-        setSyncBadge('Session mode active', false);
+        setSyncBadge('Local auto-save active', false);
         renderAll();
       }
     }
 
     async function createRecord(record) {
       const section = normalizeSection(record.section);
+      const nowStr = formatLiveTime();
       const payload = {
         name: record.name.trim(),
         section,
@@ -660,15 +729,9 @@
         email: (record.email || '').trim(),
         dietary: (record.dietary || '').trim() || 'None',
         concerns: (record.concerns || '').trim() || 'None',
-        timestamp:
-          record.timestamp ||
-          new Date().toLocaleString('en-US', {
-            month: 'short',
-            day: 'numeric',
-            year: 'numeric',
-            hour: 'numeric',
-            minute: '2-digit',
-          }),
+        timestamp: record.timestamp || nowStr,
+        checkInTime: record.autoCheckIn ? nowStr : (record.checkInTime || ''),
+        checkOutTime: record.checkOutTime || '',
         createdAt: Date.now() + Math.random(),
       };
 
@@ -676,6 +739,7 @@
         await addDoc(colRef, payload);
       } else {
         state.records.push({ id: `local-${crypto.randomUUID()}`, ...payload });
+        saveLocalRecords(state.records);
         renderAll();
       }
     }
@@ -687,6 +751,7 @@
         const idx = state.records.findIndex((r) => r.id === id);
         if (idx !== -1) {
           state.records[idx] = { ...state.records[idx], ...updates };
+          saveLocalRecords(state.records);
           renderAll();
         }
       }
@@ -697,8 +762,15 @@
         await deleteDoc(doc(colRef, id));
       } else {
         state.records = state.records.filter((r) => r.id !== id);
+        saveLocalRecords(state.records);
         renderAll();
       }
+    }
+
+    function getAttendanceState(r) {
+      if (r.checkInTime && r.checkOutTime) return 'CHECKED_OUT';
+      if (r.checkInTime) return 'CHECKED_IN';
+      return 'NOT_CHECKED_IN';
     }
 
     function computeCounts(records) {
@@ -706,13 +778,35 @@
       let unsure = 0;
       let cant = 0;
       let dietary = 0;
+      let checkedInTotal = 0;
+      let insideNow = 0;
+      let checkedOutTotal = 0;
+
       for (const r of records) {
         if (r.status === 'Sure going!') sure += 1;
         else if (r.status === 'Unsure, but will try!') unsure += 1;
         else cant += 1;
+
         if (hasDietaryRestriction(r.dietary)) dietary += 1;
+
+        if (r.checkInTime) {
+          checkedInTotal += 1;
+          if (!r.checkOutTime) insideNow += 1;
+        }
+        if (r.checkOutTime) {
+          checkedOutTotal += 1;
+        }
       }
-      return { total: records.length, sure, unsure, cant, dietary };
+      return {
+        total: records.length,
+        sure,
+        unsure,
+        cant,
+        dietary,
+        checkedInTotal,
+        insideNow,
+        checkedOutTotal,
+      };
     }
 
     function getAllSections() {
@@ -725,13 +819,16 @@
       });
     }
 
-    function getFilteredRecords({ ignoreSearch = false } = {}) {
+    function getFilteredRecords({ ignoreAttendance = false } = {}) {
       const q = state.search.trim().toLowerCase();
       return state.records.filter((r) => {
         if (state.selectedYear !== 'ALL' && r.year !== state.selectedYear) return false;
         if (state.selectedSection !== 'ALL' && r.section !== state.selectedSection) return false;
-        if (!ignoreSearch && q) {
-          const hay = `${r.name} ${r.section} ${r.email} ${r.mobile} ${r.dietary} ${r.concerns}`.toLowerCase();
+        if (!ignoreAttendance && state.attendanceFilter !== 'ALL') {
+          if (getAttendanceState(r) !== state.attendanceFilter) return false;
+        }
+        if (q) {
+          const hay = `${r.name} ${r.section} ${r.email} ${r.mobile} ${r.dietary} ${r.concerns} ${r.checkInTime} ${r.checkOutTime}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -757,19 +854,23 @@
       const isFiltered =
         state.selectedYear !== 'ALL' ||
         state.selectedSection !== 'ALL' ||
+        state.attendanceFilter !== 'ALL' ||
         state.search.trim().length > 0;
 
       document.getElementById('statHeadCount').textContent = active.sure;
       document.getElementById('statTotal').textContent = active.total;
+      document.getElementById('statCheckedIn').textContent = active.checkedInTotal;
+      document.getElementById('statInsideNow').textContent = active.insideNow;
+      document.getElementById('statCheckedOut').textContent = active.checkedOutTotal;
       document.getElementById('statSure').textContent = active.sure;
       document.getElementById('statUnsure').textContent = active.unsure;
       document.getElementById('statCant').textContent = active.cant;
       document.getElementById('statDietary').textContent = active.dietary;
-      document.getElementById('tabDietaryCount').textContent = computeCounts(
-        getFilteredRecords()
-      ).dietary;
+      document.getElementById('tabDietaryCount').textContent = active.dietary;
 
-      document.getElementById('headCountBatch').textContent = isFiltered ? `Batch: ${batch.sure}` : '';
+      document.getElementById('headCountBatch').textContent = isFiltered ? `All: ${batch.sure}` : '';
+      document.getElementById('checkedInBatch').textContent = isFiltered ? `All: ${batch.checkedInTotal}` : '';
+      document.getElementById('checkedOutBatch').textContent = isFiltered ? `All: ${batch.checkedOutTotal}` : '';
       document.getElementById('sureBatch').textContent = isFiltered ? `All: ${batch.sure}` : '';
       document.getElementById('unsureBatch').textContent = isFiltered ? `All: ${batch.unsure}` : '';
       document.getElementById('cantBatch').textContent = isFiltered ? `All: ${batch.cant}` : '';
@@ -778,11 +879,61 @@
       const parts = [];
       parts.push(state.selectedYear === 'ALL' ? 'All Years' : YEAR_LABELS[state.selectedYear] || `Year ${state.selectedYear}`);
       if (state.selectedSection !== 'ALL') parts.push(state.selectedSection);
+      if (state.attendanceFilter !== 'ALL') {
+        const labels = {
+          NOT_CHECKED_IN: 'Not Checked In',
+          CHECKED_IN: 'Checked In (Inside)',
+          CHECKED_OUT: 'Checked Out',
+        };
+        parts.push(labels[state.attendanceFilter]);
+      }
       if (state.search.trim()) parts.push(`"${state.search.trim()}"`);
       document.getElementById('scopeLabel').textContent = `Showing: ${parts.join(' · ')}`;
     }
 
     function renderFilters() {
+      // Attendance Pills
+      const baseForAtt = getFilteredRecords({ ignoreAttendance: true });
+      const attOptions = [
+        { key: 'ALL', label: 'All Attendance', count: baseForAtt.length, activeClass: 'bg-slate-900 text-white border-slate-900' },
+        {
+          key: 'NOT_CHECKED_IN',
+          label: 'Not Checked In',
+          count: baseForAtt.filter((r) => getAttendanceState(r) === 'NOT_CHECKED_IN').length,
+          activeClass: 'bg-slate-700 text-white border-slate-700',
+        },
+        {
+          key: 'CHECKED_IN',
+          label: 'Checked In (Inside)',
+          count: baseForAtt.filter((r) => getAttendanceState(r) === 'CHECKED_IN').length,
+          activeClass: 'bg-purple-600 text-white border-purple-600',
+        },
+        {
+          key: 'CHECKED_OUT',
+          label: 'Checked Out',
+          count: baseForAtt.filter((r) => getAttendanceState(r) === 'CHECKED_OUT').length,
+          activeClass: 'bg-indigo-600 text-white border-indigo-600',
+        },
+      ];
+
+      document.getElementById('attendancePills').innerHTML = attOptions
+        .map((opt) => {
+          const active = state.attendanceFilter === opt.key;
+          return `
+            <button
+              type="button"
+              data-att-filter="${opt.key}"
+              class="px-3 py-1.5 rounded-full text-xs font-semibold transition border ${
+                active ? `${opt.activeClass} shadow-xs` : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+              }"
+            >
+              ${escapeHtml(opt.label)} <span class="opacity-80 tabular-nums">(${opt.count})</span>
+            </button>
+          `;
+        })
+        .join('');
+
+      // Year Pills
       const yearsPresent = Array.from(new Set(state.records.map((r) => r.year))).sort((a, b) => a - b);
       const yearPills = document.getElementById('yearPills');
 
@@ -881,25 +1032,25 @@
       const counts = computeCounts(list);
       const groups = [
         {
-          title: 'Sure going!',
+          title: 'Checked In (Inside)',
+          items: list.filter((r) => getAttendanceState(r) === 'CHECKED_IN'),
+          wrap: 'border-purple-200 bg-purple-50/70',
+          head: 'text-purple-900',
+          pill: 'bg-purple-600 text-white',
+        },
+        {
+          title: 'Checked Out',
+          items: list.filter((r) => getAttendanceState(r) === 'CHECKED_OUT'),
+          wrap: 'border-indigo-200 bg-indigo-50/70',
+          head: 'text-indigo-900',
+          pill: 'bg-indigo-600 text-white',
+        },
+        {
+          title: 'Sure going! (RSVP)',
           items: list.filter((r) => r.status === 'Sure going!'),
           wrap: 'border-emerald-200 bg-emerald-50/70',
           head: 'text-emerald-900',
           pill: 'bg-emerald-600 text-white',
-        },
-        {
-          title: 'Unsure, but will try!',
-          items: list.filter((r) => r.status === 'Unsure, but will try!'),
-          wrap: 'border-amber-200 bg-amber-50/70',
-          head: 'text-amber-900',
-          pill: 'bg-amber-500 text-white',
-        },
-        {
-          title: "Can't make it!",
-          items: list.filter((r) => r.status === "Can't make it!"),
-          wrap: 'border-rose-200 bg-rose-50/70',
-          head: 'text-rose-900',
-          pill: 'bg-rose-600 text-white',
         },
         {
           title: 'Dietary Restrictions',
@@ -914,9 +1065,9 @@
       panel.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-base font-bold text-slate-900">${escapeHtml(state.selectedSection)} — Section Breakdown</h2>
+            <h2 class="text-base font-bold text-slate-900">${escapeHtml(state.selectedSection)} — Section Attendance &amp; RSVP</h2>
             <p class="text-xs text-slate-500">
-              ${escapeHtml(YEAR_LABELS[extractYear(state.selectedSection)] || '')} · Head count: <strong>${counts.sure}</strong> / ${counts.total} respondents
+              ${escapeHtml(YEAR_LABELS[extractYear(state.selectedSection)] || '')} · Checked In: <strong>${counts.checkedInTotal}</strong> · Checked Out: <strong>${counts.checkedOutTotal}</strong> · RSVP Sure: <strong>${counts.sure}</strong>
             </p>
           </div>
           <button
@@ -947,6 +1098,16 @@
                             return `
                               <li class="rounded-lg bg-white/90 border border-slate-200/80 px-2.5 py-1.5 text-xs">
                                 <div class="font-semibold text-slate-900">${escapeHtml(r.name)}</div>
+                                ${
+                                  r.checkInTime
+                                    ? `<div class="text-[11px] text-purple-800 font-medium">In: ${escapeHtml(r.checkInTime)}</div>`
+                                    : ''
+                                }
+                                ${
+                                  r.checkOutTime
+                                    ? `<div class="text-[11px] text-indigo-800 font-medium">Out: ${escapeHtml(r.checkOutTime)}</div>`
+                                    : ''
+                                }
                                 ${
                                   hasDiet
                                     ? `<div class="mt-0.5 inline-block px-1.5 py-0.5 rounded bg-sky-100 text-sky-900 font-semibold text-[11px]">Dietary: ${escapeHtml(r.dietary)}</div>`
@@ -991,15 +1152,37 @@
       const dietFlag = hasDietaryRestriction(r.dietary);
       const isEditingDiet = state.editingDietaryId === r.id;
       const isConfirmDelete = state.confirmDeleteId === r.id;
+      const attState = getAttendanceState(r);
+
+      let rowHighlight = `${style.rowBg} ${style.borderLeft}`;
+      if (attState === 'CHECKED_IN') {
+        rowHighlight = 'bg-purple-50/60 hover:bg-purple-50/95 border-l-4 border-l-purple-600';
+      } else if (attState === 'CHECKED_OUT') {
+        rowHighlight = 'bg-indigo-50/55 hover:bg-indigo-50/90 border-l-4 border-l-indigo-600';
+      }
 
       return `
-        <div class="${style.rowBg} ${style.borderLeft} px-3.5 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3 transition">
-          <div class="min-w-0 space-y-1">
+        <div class="${rowHighlight} px-3.5 py-3 flex flex-col xl:flex-row xl:items-center justify-between gap-3 transition">
+          <div class="min-w-0 space-y-1.5">
             <div class="flex flex-wrap items-center gap-2">
               <span class="font-bold text-sm text-slate-900">${escapeHtml(r.name)}</span>
               <span class="px-2 py-0.5 rounded-full border text-[11px] font-bold ${style.badge}">
                 ${escapeHtml(r.status)}
               </span>
+              ${
+                attState === 'CHECKED_IN'
+                  ? `<span class="px-2 py-0.5 rounded-full border border-purple-300 bg-purple-100 text-purple-900 text-[11px] font-bold">
+                      Checked In
+                    </span>`
+                  : ''
+              }
+              ${
+                attState === 'CHECKED_OUT'
+                  ? `<span class="px-2 py-0.5 rounded-full border border-indigo-300 bg-indigo-100 text-indigo-900 text-[11px] font-bold">
+                      Checked Out
+                    </span>`
+                  : ''
+              }
               ${
                 dietFlag
                   ? `<span class="px-2 py-0.5 rounded-full border border-sky-300 bg-sky-100 text-sky-900 text-[11px] font-bold">
@@ -1009,10 +1192,41 @@
               }
             </div>
 
+            <!-- Live Check-In / Check-Out Timestamps -->
+            ${
+              r.checkInTime || r.checkOutTime
+                ? `
+                  <div class="flex flex-wrap items-center gap-2 text-xs">
+                    ${
+                      r.checkInTime
+                        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-purple-100/90 text-purple-950 font-semibold tabular-nums">
+                            In: ${escapeHtml(r.checkInTime)}
+                          </span>`
+                        : ''
+                    }
+                    ${
+                      r.checkOutTime
+                        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-100/90 text-indigo-950 font-semibold tabular-nums">
+                            Out: ${escapeHtml(r.checkOutTime)}
+                          </span>`
+                        : ''
+                    }
+                    <button
+                      type="button"
+                      data-reset-times="${escapeHtml(r.id)}"
+                      class="text-[11px] font-semibold text-slate-500 hover:text-rose-700 underline"
+                    >
+                      Clear times
+                    </button>
+                  </div>
+                `
+                : ''
+            }
+
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
               ${r.mobile ? `<span>${escapeHtml(r.mobile)}</span>` : ''}
               ${r.email ? `<span class="break-all">${escapeHtml(r.email)}</span>` : ''}
-              ${r.timestamp ? `<span class="text-slate-400">${escapeHtml(r.timestamp)}</span>` : ''}
+              ${r.timestamp ? `<span class="text-slate-400">RSVP: ${escapeHtml(r.timestamp)}</span>` : ''}
             </div>
 
             ${
@@ -1040,8 +1254,41 @@
             }
           </div>
 
-          <!-- Inline Controls -->
+          <!-- Inline Check-In / Check-Out + Management Controls -->
           <div class="flex flex-wrap items-center gap-2 shrink-0">
+            ${
+              !r.checkInTime
+                ? `
+                  <button
+                    type="button"
+                    data-checkin-id="${escapeHtml(r.id)}"
+                    class="px-3.5 py-1.5 rounded-xl bg-purple-600 text-white text-xs font-bold hover:bg-purple-700 active:scale-[0.98] transition shadow-xs"
+                  >
+                    Check In
+                  </button>
+                `
+                : !r.checkOutTime
+                ? `
+                  <button
+                    type="button"
+                    data-checkout-id="${escapeHtml(r.id)}"
+                    class="px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 active:scale-[0.98] transition shadow-xs"
+                  >
+                    Check Out
+                  </button>
+                `
+                : `
+                  <button
+                    type="button"
+                    data-checkout-id="${escapeHtml(r.id)}"
+                    title="Update check-out timestamp"
+                    class="px-3 py-1.5 rounded-xl border border-indigo-300 bg-indigo-50 text-indigo-900 text-xs font-bold hover:bg-indigo-100 transition"
+                  >
+                    Re-stamp Out
+                  </button>
+                `
+            }
+
             <select
               aria-label="Change status for ${escapeHtml(r.name)}"
               data-status-id="${escapeHtml(r.id)}"
@@ -1057,7 +1304,7 @@
               data-edit-diet="${escapeHtml(r.id)}"
               class="px-2.5 py-1.5 rounded-xl border border-sky-300 bg-sky-50 text-sky-900 text-xs font-semibold hover:bg-sky-100 transition"
             >
-              Edit Dietary
+              Dietary
             </button>
 
             ${
@@ -1068,7 +1315,7 @@
                     data-confirm-delete="${escapeHtml(r.id)}"
                     class="px-2.5 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700"
                   >
-                    Confirm Delete
+                    Confirm
                   </button>
                   <button
                     type="button"
@@ -1119,14 +1366,14 @@
               ${
                 state.activeTab === 'dietary'
                   ? 'No dietary restrictions in this view yet'
-                  : 'No matching RSVPs found'
+                  : 'No matching attendees found'
               }
             </h3>
             <p class="text-xs text-slate-500">
               ${
                 state.activeTab === 'dietary'
-                  ? 'Entries marked blank, "None", or "N/A" are excluded. Add or edit a dietary note to see it highlighted in blue.'
-                  : 'Try clearing your search or switching year/section filters.'
+                  ? 'Entries marked blank, "None", or "N/A" are excluded.'
+                  : 'Try clearing your search or switching attendance, year, or section filters.'
               }
             </p>
           </div>
@@ -1145,10 +1392,11 @@
               <div class="flex flex-wrap items-center justify-between gap-2 px-1">
                 <h2 class="text-base sm:text-lg font-extrabold text-slate-900">${escapeHtml(yr.label)}</h2>
                 <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+                  <span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-900 tabular-nums">${yrCounts.checkedInTotal} In</span>
+                  <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900 tabular-nums">${yrCounts.checkedOutTotal} Out</span>
                   <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 tabular-nums">${yrCounts.sure} Sure</span>
                   <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 tabular-nums">${yrCounts.unsure} Unsure</span>
                   <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 tabular-nums">${yrCounts.cant} Can't</span>
-                  <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 tabular-nums">${yrCounts.dietary} Dietary</span>
                 </div>
               </div>
 
@@ -1170,9 +1418,9 @@
                         </div>
 
                         <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold tabular-nums">
-                          <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900">${sc.sure}</span>
-                          <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">${sc.unsure}</span>
-                          <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-900">${sc.cant}</span>
+                          <span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-900">${sc.checkedInTotal} in</span>
+                          <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900">${sc.checkedOutTotal} out</span>
+                          <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900">${sc.sure} sure</span>
                           <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900">${sc.dietary} dietary</span>
                         </div>
                       </div>
@@ -1226,11 +1474,35 @@
     }
 
     function exportCsv() {
-      const headers = ['Name', 'Year', 'Section', 'Status', 'Dietary Restriction', 'Dietary Notes', 'Mobile', 'Email', 'Concerns', 'Timestamp'];
+      const headers = [
+        'Name',
+        'Year',
+        'Section',
+        'Attendance Status',
+        'Check-In Time',
+        'Check-Out Time',
+        'RSVP Status',
+        'Dietary Restriction',
+        'Dietary Notes',
+        'Mobile',
+        'Email',
+        'Concerns',
+        'RSVP Timestamp',
+      ];
+
+      const attLabel = {
+        NOT_CHECKED_IN: 'Not Checked In',
+        CHECKED_IN: 'Checked In',
+        CHECKED_OUT: 'Checked Out',
+      };
+
       const rows = getFilteredRecords().map((r) => [
         r.name,
         YEAR_LABELS[r.year] || r.year,
         r.section,
+        attLabel[getAttendanceState(r)],
+        r.checkInTime || '',
+        r.checkOutTime || '',
         r.status,
         hasDietaryRestriction(r.dietary) ? 'Yes' : 'No',
         r.dietary,
@@ -1248,12 +1520,12 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'son-christmas-party-rsvps.csv';
+      a.download = `son-christmas-party-attendance-${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      showToast('CSV exported');
+      showToast('Professor attendance CSV exported');
     }
 
     // Event bindings
@@ -1280,14 +1552,19 @@
       const mobile = document.getElementById('inputMobile').value.trim();
       const email = document.getElementById('inputEmail').value.trim();
       const concerns = document.getElementById('inputConcerns').value.trim();
+      const autoCheckIn = document.getElementById('inputAutoCheckIn').checked;
 
       if (!name || !section) return;
 
-      await createRecord({ name, section, status, dietary, mobile, email, concerns });
+      await createRecord({ name, section, status, dietary, mobile, email, concerns, autoCheckIn });
       e.target.reset();
       document.getElementById('inputCustomSection').classList.add('hidden');
       document.getElementById('inputCustomSection').required = false;
-      showToast(`Added ${name} (${normalizeSection(section)})`);
+      showToast(
+        autoCheckIn
+          ? `Added & Checked In: ${name} (${normalizeSection(section)})`
+          : `Added ${name} (${normalizeSection(section)})`
+      );
     });
 
     document.getElementById('tabRoster').addEventListener('click', () => {
@@ -1308,6 +1585,7 @@
     document.getElementById('resetFiltersBtn').addEventListener('click', () => {
       state.selectedYear = 'ALL';
       state.selectedSection = 'ALL';
+      state.attendanceFilter = 'ALL';
       state.search = '';
       document.getElementById('searchInput').value = '';
       renderAll();
@@ -1319,6 +1597,45 @@
     });
 
     document.addEventListener('click', async (e) => {
+      // Check In button
+      const checkInBtn = e.target.closest('[data-checkin-id]');
+      if (checkInBtn) {
+        const id = checkInBtn.getAttribute('data-checkin-id');
+        const rec = state.records.find((r) => r.id === id);
+        const now = formatLiveTime();
+        await updateRecordFields(id, { checkInTime: now, checkOutTime: '' });
+        showToast(`Checked In: ${rec ? rec.name : 'Student'} at ${now}`);
+        return;
+      }
+
+      // Check Out button
+      const checkOutBtn = e.target.closest('[data-checkout-id]');
+      if (checkOutBtn) {
+        const id = checkOutBtn.getAttribute('data-checkout-id');
+        const rec = state.records.find((r) => r.id === id);
+        const now = formatLiveTime();
+        await updateRecordFields(id, { checkOutTime: now });
+        showToast(`Checked Out: ${rec ? rec.name : 'Student'} at ${now}`);
+        return;
+      }
+
+      // Clear check-in/out times
+      const resetTimesBtn = e.target.closest('[data-reset-times]');
+      if (resetTimesBtn) {
+        const id = resetTimesBtn.getAttribute('data-reset-times');
+        await updateRecordFields(id, { checkInTime: '', checkOutTime: '' });
+        showToast('Attendance timestamps cleared');
+        return;
+      }
+
+      // Attendance filter pills
+      const attBtn = e.target.closest('[data-att-filter]');
+      if (attBtn) {
+        state.attendanceFilter = attBtn.getAttribute('data-att-filter');
+        renderAll();
+        return;
+      }
+
       const yearBtn = e.target.closest('[data-year]');
       if (yearBtn) {
         const val = yearBtn.getAttribute('data-year');
