@@ -320,8 +320,8 @@
     (function () {
       'use strict';
 
-      const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxCOrgFJ60dm9hijRNp3RAfFUiYT3w9BnyyHMsOLeQunHEcVDOpq8SpdZVQwsPdAkDQoQ/exec';
-      const CACHE_KEY = 'son_checkin_checkout_cache_v1';
+      const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwfhkNGKptXjPCO2XxIuZOiRlvLQdGVAF-M_fStgTB0F8ndKf2znB-Qu3WQWJUOtsN45A/exec';
+      const CACHE_KEY = 'son_checkin_checkout_cache_v2';
       const OFFICER_KEY = 'son_checkin_officer_name';
 
       const YEAR_LABELS = {
@@ -340,6 +340,7 @@
         selectedSection: 'ALL',
         search: '',
         pendingKeys: new Set(),
+        lastError: '',
       };
 
       function manilaNow() {
@@ -471,9 +472,16 @@
             redirect: 'follow',
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const payload = await res.json();
+          const text = await res.text();
+          let payload;
+          try {
+            payload = JSON.parse(text);
+          } catch (_) {
+            throw new Error('Returned HTML instead of JSON — check deployment access is set to "Anyone"');
+          }
+
           if (payload && payload.status === 'success' && Array.isArray(payload.participants)) {
-            // Preserve optimistic updates that are still in flight
+            state.lastError = '';
             const inFlight = new Map();
             state.records.forEach((r) => {
               if (state.pendingKeys.has(r.key)) inFlight.set(r.key, r);
@@ -484,7 +492,6 @@
               return inFlight.has(mapped.key) ? inFlight.get(mapped.key) : mapped;
             });
 
-            // Keep newly added walk-ins that haven't settled yet
             inFlight.forEach((val, key) => {
               if (!state.records.some((r) => r.key === key)) {
                 state.records.unshift(val);
@@ -495,11 +502,12 @@
             setSyncBadge(`Live Google Sheets sync (${manilaNow()})`, 'live');
             renderAll();
           } else {
-            throw new Error(payload?.message || 'Unexpected response');
+            throw new Error(payload?.message || 'Unexpected response from Apps Script');
           }
         } catch (err) {
           console.error('Roster fetch error:', err);
-          setSyncBadge('Offline / Re-deploy Apps Script to sync Check-Out', 'warn');
+          state.lastError = err.message || String(err);
+          setSyncBadge(`Sync issue: ${state.lastError}`, 'warn');
           renderAll();
         }
       }
@@ -512,7 +520,6 @@
           checkedBy: officer || record.checkedBy || '',
         };
 
-        // Optimistic UI update
         state.pendingKeys.add(next.key);
         const idx = state.records.findIndex((r) => r.key === next.key);
         if (idx !== -1) {
@@ -1047,10 +1054,20 @@
           container.innerHTML = `
             <div class="rounded-2xl border border-slate-200 bg-white p-8 text-center space-y-2">
               <h3 class="text-base font-bold text-slate-900">
-                ${state.records.length === 0 ? 'Loading roster from Google Sheets…' : 'No matching attendees found'}
+                ${
+                  state.lastError
+                    ? 'Unable to load roster from Google Sheets'
+                    : state.records.length === 0
+                    ? 'Loading roster from Google Sheets…'
+                    : 'No matching attendees found'
+                }
               </h3>
               <p class="text-xs text-slate-500">
-                Try clearing your search or switching attendance, year, or section filters.
+                ${
+                  state.lastError
+                    ? escapeHtml(state.lastError)
+                    : 'Try clearing your search or switching attendance, year, or section filters.'
+                }
               </p>
             </div>
           `;
