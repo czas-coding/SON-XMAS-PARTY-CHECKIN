@@ -3,11 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SON Christmas Party — Live Check-In &amp; Check-Out</title>
+  <title>SON Christmas Party — Live Check-In, QR &amp; Professors Tab</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- QR Code Generator & Camera Scanner -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -19,6 +22,19 @@
       },
     };
   </script>
+  <style>
+    @media print {
+      header, #walkInCard, #filterSection, #toast, #qrPassModal, #qrScannerModal, .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .print-break {
+        break-inside: avoid;
+      }
+    }
+  </style>
 </head>
 <body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen">
   <!-- Sticky Top Header & Live Summary Bar -->
@@ -46,7 +62,7 @@
         </div>
 
         <!-- Officer Name + Primary Action Buttons -->
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2 no-print">
           <div class="flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5">
             <label for="checkedByInput" class="text-[11px] font-bold text-slate-600 whitespace-nowrap">Officer:</label>
             <input
@@ -56,6 +72,13 @@
               class="w-24 sm:w-28 bg-transparent text-xs font-semibold text-slate-900 focus:outline-none"
             />
           </div>
+          <button
+            id="openScannerBtn"
+            type="button"
+            class="px-3 py-2 text-xs sm:text-sm font-bold rounded-xl bg-purple-600 text-white hover:bg-purple-700 active:scale-[0.99] transition shadow-sm"
+          >
+            Scan QR
+          </button>
           <button
             id="refreshBtn"
             type="button"
@@ -68,7 +91,7 @@
             type="button"
             class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 active:scale-[0.99] transition"
           >
-            Export Faculty CSV
+            Export CSV
           </button>
           <a
             href="#walkInCard"
@@ -81,7 +104,6 @@
 
       <!-- 7 Live Metric Cards -->
       <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
-        <!-- Total Roster -->
         <div class="col-span-2 sm:col-span-1 rounded-xl border border-slate-200 bg-slate-900 text-white px-3 py-2">
           <div class="flex items-center justify-between text-[11px] font-medium text-slate-300">
             <span>Total Roster</span>
@@ -93,7 +115,6 @@
           </div>
         </div>
 
-        <!-- Purple: Checked In -->
         <div class="rounded-xl border border-purple-200 bg-purple-50 px-3 py-2">
           <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-purple-800">
             <span class="inline-flex items-center gap-1.5 truncate">
@@ -108,7 +129,6 @@
           </div>
         </div>
 
-        <!-- Indigo: Checked Out -->
         <div class="rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2">
           <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-indigo-800">
             <span class="inline-flex items-center gap-1.5 truncate">
@@ -120,7 +140,6 @@
           <div id="statCheckedOut" class="mt-0.5 text-xl sm:text-2xl font-extrabold text-indigo-900 tabular-nums">0</div>
         </div>
 
-        <!-- Green: Sure going! -->
         <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2">
           <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-emerald-800">
             <span class="inline-flex items-center gap-1.5 truncate">
@@ -132,7 +151,6 @@
           <div id="statSure" class="mt-0.5 text-xl sm:text-2xl font-extrabold text-emerald-900 tabular-nums">0</div>
         </div>
 
-        <!-- Yellow: Unsure -->
         <div class="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2">
           <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-amber-800">
             <span class="inline-flex items-center gap-1.5 truncate">
@@ -144,7 +162,6 @@
           <div id="statUnsure" class="mt-0.5 text-xl sm:text-2xl font-extrabold text-amber-900 tabular-nums">0</div>
         </div>
 
-        <!-- Red: Can't make it -->
         <div class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2">
           <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-rose-800">
             <span class="inline-flex items-center gap-1.5 truncate">
@@ -156,7 +173,6 @@
           <div id="statCant" class="mt-0.5 text-xl sm:text-2xl font-extrabold text-rose-900 tabular-nums">0</div>
         </div>
 
-        <!-- Blue: Dietary -->
         <div class="rounded-xl border border-sky-200 bg-sky-50 px-3 py-2">
           <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-sky-800">
             <span class="inline-flex items-center gap-1.5 truncate">
@@ -173,25 +189,12 @@
 
   <!-- Main Workspace -->
   <main class="max-w-7xl mx-auto px-3 sm:px-6 py-5 space-y-5">
-    <!-- Quick Guide -->
-    <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-600">
-      <p>
-        <strong>Synced to Google Sheets (<code class="bg-slate-100 px-1 rounded">CheckIn</code> tab):</strong> Tap <strong>Check In</strong> on arrival and <strong>Check Out</strong> on departure. Export anytime for the professors.
-      </p>
-      <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-        <span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">Checked In</span>
-        <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Checked Out</span>
-        <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Sure going!</span>
-        <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">Dietary</span>
-      </div>
-    </div>
-
     <!-- Walk-In Registration Card -->
     <section id="walkInCard" class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
           <h2 class="text-base font-bold text-slate-900">Register Walk-In Attendee</h2>
-          <p class="text-xs text-slate-500">Adds a walk-in student directly to the Google Sheet <code class="bg-slate-100 px-1 rounded">CheckIn</code> tab and stamps their arrival time.</p>
+          <p class="text-xs text-slate-500">Adds a walk-in student directly to the Google Sheet <code class="bg-slate-100 px-1 rounded">CheckIn</code> tab and stamps arrival time.</p>
         </div>
       </div>
 
@@ -239,10 +242,10 @@
     </section>
 
     <!-- Filters, View Tabs & Section Picker -->
-    <section class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm space-y-4">
-      <!-- Tabs + Search -->
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start">
+    <section id="filterSection" class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <!-- Tabs: Roster | Dietary | Professors -->
+        <div class="inline-flex flex-wrap rounded-xl bg-slate-100 p-1 self-start gap-1">
           <button
             id="tabRoster"
             type="button"
@@ -259,17 +262,23 @@
             Dietary Restrictions
             <span id="tabDietaryCount" class="px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[11px] font-bold tabular-nums">0</span>
           </button>
+          <button
+            id="tabProfessors"
+            type="button"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-800 hover:text-slate-950 inline-flex items-center gap-1.5"
+          >
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            Professors (Per Section)
+          </button>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 flex-1 md:max-w-md justify-end">
-          <div class="relative flex-1 min-w-[200px]">
-            <input
-              id="searchInput"
-              type="search"
-              placeholder="Search name, section, dietary, officer…"
-              class="w-full rounded-xl border border-slate-300 pl-3.5 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
-            />
-          </div>
+        <div class="flex flex-wrap items-center gap-2 flex-1 lg:max-w-md justify-end">
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Search name, section, dietary, officer…"
+            class="flex-1 min-w-[200px] rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+          />
           <button
             id="resetFiltersBtn"
             type="button"
@@ -292,7 +301,7 @@
         <div id="yearPills" class="flex flex-wrap gap-2"></div>
       </div>
 
-      <!-- Section Picker (Dropdown + Pills) -->
+      <!-- Section Picker -->
       <div class="space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Pick a Section</div>
@@ -306,12 +315,70 @@
       </div>
     </section>
 
-    <!-- Dedicated Section Breakdown when a section is picked -->
-    <section id="sectionBreakdownPanel" class="hidden rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm space-y-4"></section>
-
     <!-- Main View Container -->
     <section id="mainContent" class="space-y-5"></section>
   </main>
+
+  <!-- Student QR Pass Modal -->
+  <div id="qrPassModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-sm p-6 text-center space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold uppercase tracking-wider text-purple-700 bg-purple-50 border border-purple-200 px-2.5 py-1 rounded-full">
+          Attendance QR Pass
+        </span>
+        <button id="closeQrPassBtn" type="button" class="text-xs font-bold text-slate-500 hover:text-slate-900">Close</button>
+      </div>
+
+      <div>
+        <h3 id="qrStudentName" class="text-lg font-extrabold text-slate-900"></h3>
+        <p id="qrStudentMeta" class="text-xs font-medium text-slate-500 mt-0.5"></p>
+      </div>
+
+      <div id="qrCodeContainer" class="mx-auto w-52 h-52 p-3 rounded-2xl border border-slate-200 bg-white flex items-center justify-center"></div>
+
+      <p class="text-[11px] text-slate-500">
+        Scan once at entrance for <strong>Check In</strong>, and scan again at exit for <strong>Check Out</strong>.
+      </p>
+
+      <div class="flex items-center gap-2">
+        <button id="downloadQrBtn" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">
+          Download QR Image
+        </button>
+        <button id="copyQrKeyBtn" type="button" class="py-2.5 px-3 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+          Copy Key
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR Scanner Modal -->
+  <div id="qrScannerModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Scan Student QR Pass</h3>
+          <p class="text-xs text-slate-500">Auto-records Check In on 1st scan, Check Out on 2nd scan.</p>
+        </div>
+        <button id="closeScannerBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100">
+          Close
+        </button>
+      </div>
+
+      <div id="qrReader" class="w-full rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 min-h-[240px]"></div>
+
+      <form id="manualScanForm" class="flex gap-2">
+        <input
+          id="manualScanInput"
+          type="text"
+          placeholder="Or paste/type QR key or student name…"
+          class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-purple-600"
+        />
+        <button type="submit" class="px-3.5 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold hover:bg-purple-700">
+          Toggle
+        </button>
+      </form>
+    </div>
+  </div>
 
   <!-- Toast Notification -->
   <div id="toast" class="hidden fixed bottom-4 right-4 z-50 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 shadow-lg"></div>
@@ -321,7 +388,7 @@
       'use strict';
 
       const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwfhkNGKptXjPCO2XxIuZOiRlvLQdGVAF-M_fStgTB0F8ndKf2znB-Qu3WQWJUOtsN45A/exec';
-      const CACHE_KEY = 'son_checkin_checkout_cache_v2';
+      const CACHE_KEY = 'son_checkin_checkout_cache_v3';
       const OFFICER_KEY = 'son_checkin_officer_name';
 
       const YEAR_LABELS = {
@@ -334,14 +401,18 @@
 
       const state = {
         records: [],
-        activeTab: 'roster',
-        attendanceFilter: 'ALL', // 'ALL' | 'NOT_CHECKED_IN' | 'CHECKED_IN' | 'CHECKED_OUT'
+        activeTab: 'roster', // 'roster' | 'dietary' | 'professors'
+        attendanceFilter: 'ALL',
         selectedYear: 'ALL',
         selectedSection: 'ALL',
         search: '',
         pendingKeys: new Set(),
         lastError: '',
+        activeQrRecord: null,
       };
+
+      let qrScannerInstance = null;
+      let lastScannedAt = 0;
 
       function manilaNow() {
         try {
@@ -406,7 +477,7 @@
         el.textContent = message;
         el.classList.remove('hidden');
         clearTimeout(showToast._timer);
-        showToast._timer = setTimeout(() => el.classList.add('hidden'), 2600);
+        showToast._timer = setTimeout(() => el.classList.add('hidden'), 2800);
       }
 
       function setSyncBadge(text, mode) {
@@ -451,9 +522,7 @@
           const raw = localStorage.getItem(CACHE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed)) {
-              state.records = parsed.map(mapParticipant);
-            }
+            if (Array.isArray(parsed)) state.records = parsed.map(mapParticipant);
           }
         } catch (_) {}
       }
@@ -477,7 +546,7 @@
           try {
             payload = JSON.parse(text);
           } catch (_) {
-            throw new Error('Returned HTML instead of JSON — check deployment access is set to "Anyone"');
+            throw new Error('Returned HTML instead of JSON — verify deployment access is "Anyone"');
           }
 
           if (payload && payload.status === 'success' && Array.isArray(payload.participants)) {
@@ -493,9 +562,7 @@
             });
 
             inFlight.forEach((val, key) => {
-              if (!state.records.some((r) => r.key === key)) {
-                state.records.unshift(val);
-              }
+              if (!state.records.some((r) => r.key === key)) state.records.unshift(val);
             });
 
             saveCached();
@@ -522,11 +589,8 @@
 
         state.pendingKeys.add(next.key);
         const idx = state.records.findIndex((r) => r.key === next.key);
-        if (idx !== -1) {
-          state.records[idx] = next;
-        } else {
-          state.records.unshift(next);
-        }
+        if (idx !== -1) state.records[idx] = next;
+        else state.records.unshift(next);
         saveCached();
         renderAll();
 
@@ -559,15 +623,107 @@
         }
       }
 
-      function computeCounts(records) {
-        let sure = 0;
-        let unsure = 0;
-        let cant = 0;
-        let dietary = 0;
-        let checkedInTotal = 0;
-        let insideNow = 0;
-        let checkedOutTotal = 0;
+      async function handleQrScanPayload(rawText) {
+        const trimmed = String(rawText || '').trim();
+        if (!trimmed) return;
 
+        let targetKey = trimmed;
+        try {
+          const parsed = JSON.parse(trimmed);
+          if (parsed && parsed.key) targetKey = String(parsed.key).trim();
+        } catch (_) {}
+
+        let rec = state.records.find((r) => r.key === targetKey);
+        if (!rec) {
+          const needle = targetKey.toLowerCase();
+          rec = state.records.find((r) => r.name.toLowerCase() === needle || r.key.includes(needle));
+        }
+
+        if (!rec) {
+          showToast(`No roster match for "${trimmed}"`);
+          return;
+        }
+
+        const now = manilaNow();
+        const att = getAttendanceState(rec);
+
+        if (att === 'NOT_CHECKED_IN') {
+          await postAttendanceUpdate(rec, { checkedIn: true, checkInTime: now, checkedOut: false, checkOutTime: '' });
+          showToast(`QR Check-In: ${rec.name} (${rec.section})`);
+        } else if (att === 'CHECKED_IN') {
+          await postAttendanceUpdate(rec, { checkedIn: true, checkInTime: rec.checkInTime || now, checkedOut: true, checkOutTime: now });
+          showToast(`QR Check-Out: ${rec.name} (${rec.section})`);
+        } else {
+          showToast(`${rec.name} already Checked Out at ${rec.checkOutTime}`);
+        }
+      }
+
+      function openQrPass(rec) {
+        state.activeQrRecord = rec;
+        document.getElementById('qrStudentName').textContent = rec.name;
+        document.getElementById('qrStudentMeta').textContent = `${rec.section} · ${rec.rsvpStatus}`;
+        const container = document.getElementById('qrCodeContainer');
+        container.innerHTML = '';
+
+        const payload = JSON.stringify({
+          event: 'SON-XMAS-2026',
+          key: rec.key,
+          name: rec.name,
+          section: rec.section,
+        });
+
+        if (typeof QRCode !== 'undefined') {
+          new QRCode(container, {
+            text: payload,
+            width: 184,
+            height: 184,
+            colorDark: '#0f172a',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.M,
+          });
+        } else {
+          container.innerHTML = `<span class="text-xs font-mono break-all">${escapeHtml(rec.key)}</span>`;
+        }
+
+        document.getElementById('qrPassModal').classList.remove('hidden');
+      }
+
+      async function openScanner() {
+        document.getElementById('qrScannerModal').classList.remove('hidden');
+        if (typeof Html5Qrcode === 'undefined') return;
+
+        try {
+          if (!qrScannerInstance) {
+            qrScannerInstance = new Html5Qrcode('qrReader');
+          }
+          await qrScannerInstance.start(
+            { facingMode: 'environment' },
+            { fps: 10, qrbox: { width: 210, height: 210 } },
+            async (decodedText) => {
+              const nowMs = Date.now();
+              if (nowMs - lastScannedAt < 2500) return;
+              lastScannedAt = nowMs;
+              await handleQrScanPayload(decodedText);
+            },
+            () => {}
+          );
+        } catch (err) {
+          console.warn('Camera scanner unavailable:', err);
+          showToast('Camera unavailable — use manual QR key input below');
+        }
+      }
+
+      async function closeScanner() {
+        document.getElementById('qrScannerModal').classList.add('hidden');
+        if (qrScannerInstance && qrScannerInstance.isScanning) {
+          try {
+            await qrScannerInstance.stop();
+          } catch (_) {}
+        }
+      }
+
+      function computeCounts(records) {
+        let sure = 0, unsure = 0, cant = 0, dietary = 0, checkedInTotal = 0, insideNow = 0, checkedOutTotal = 0;
         for (const r of records) {
           if (r.rsvpStatus === 'Sure going!' || r.rsvpStatus === 'Walk-in') sure += 1;
           else if (r.rsvpStatus === 'Unsure, but will try!') unsure += 1;
@@ -580,26 +736,14 @@
           if (att === 'CHECKED_IN') insideNow += 1;
           if (att === 'CHECKED_OUT') checkedOutTotal += 1;
         }
-
-        return {
-          total: records.length,
-          sure,
-          unsure,
-          cant,
-          dietary,
-          checkedInTotal,
-          insideNow,
-          checkedOutTotal,
-        };
+        return { total: records.length, sure, unsure, cant, dietary, checkedInTotal, insideNow, checkedOutTotal };
       }
 
       function getAllSections() {
         const set = new Set(state.records.map((r) => normalizeSection(r.section)));
         return Array.from(set).sort((a, b) => {
-          const ya = extractYear(a);
-          const yb = extractYear(b);
-          if (ya !== yb) return ya - yb;
-          return a.localeCompare(b);
+          const ya = extractYear(a), yb = extractYear(b);
+          return ya !== yb ? ya - yb : a.localeCompare(b);
         });
       }
 
@@ -617,6 +761,23 @@
           }
           return true;
         });
+      }
+
+      function groupBySection(records) {
+        const map = new Map();
+        for (const r of records) {
+          if (!map.has(r.section)) map.set(r.section, []);
+          map.get(r.section).push(r);
+        }
+        return Array.from(map.entries())
+          .sort((a, b) => {
+            const ya = extractYear(a[0]), yb = extractYear(b[0]);
+            return ya !== yb ? ya - yb : a[0].localeCompare(b[0]);
+          })
+          .map(([section, items]) => ({
+            section,
+            items: items.slice().sort((a, b) => a.name.localeCompare(b.name)),
+          }));
       }
 
       function renderTopStats() {
@@ -647,17 +808,9 @@
         document.getElementById('cantBatch').textContent = isFiltered ? `All: ${batch.cant}` : '';
         document.getElementById('dietaryBatch').textContent = isFiltered ? `All: ${batch.dietary}` : '';
 
-        const parts = [];
-        parts.push(state.selectedYear === 'ALL' ? 'All Years' : YEAR_LABELS[state.selectedYear] || `Year ${state.selectedYear}`);
+        const parts = [state.selectedYear === 'ALL' ? 'All Years' : (YEAR_LABELS[state.selectedYear] || `Year ${state.selectedYear}`)];
         if (state.selectedSection !== 'ALL') parts.push(state.selectedSection);
-        if (state.attendanceFilter !== 'ALL') {
-          const labels = {
-            NOT_CHECKED_IN: 'Not Checked In',
-            CHECKED_IN: 'Checked In (Inside)',
-            CHECKED_OUT: 'Checked Out',
-          };
-          parts.push(labels[state.attendanceFilter]);
-        }
+        if (state.attendanceFilter !== 'ALL') parts.push(state.attendanceFilter.replaceAll('_', ' '));
         if (state.search.trim()) parts.push(`"${state.search.trim()}"`);
         document.getElementById('scopeLabel').textContent = `Showing: ${parts.join(' · ')}`;
       }
@@ -666,365 +819,156 @@
         const baseForAtt = getFilteredRecords({ ignoreAttendance: true });
         const attOptions = [
           { key: 'ALL', label: 'All Attendance', count: baseForAtt.length, activeClass: 'bg-slate-900 text-white border-slate-900' },
-          {
-            key: 'NOT_CHECKED_IN',
-            label: 'Not Checked In',
-            count: baseForAtt.filter((r) => getAttendanceState(r) === 'NOT_CHECKED_IN').length,
-            activeClass: 'bg-slate-700 text-white border-slate-700',
-          },
-          {
-            key: 'CHECKED_IN',
-            label: 'Checked In (Inside)',
-            count: baseForAtt.filter((r) => getAttendanceState(r) === 'CHECKED_IN').length,
-            activeClass: 'bg-purple-600 text-white border-purple-600',
-          },
-          {
-            key: 'CHECKED_OUT',
-            label: 'Checked Out',
-            count: baseForAtt.filter((r) => getAttendanceState(r) === 'CHECKED_OUT').length,
-            activeClass: 'bg-indigo-600 text-white border-indigo-600',
-          },
+          { key: 'NOT_CHECKED_IN', label: 'Not Checked In', count: baseForAtt.filter((r) => getAttendanceState(r) === 'NOT_CHECKED_IN').length, activeClass: 'bg-slate-700 text-white border-slate-700' },
+          { key: 'CHECKED_IN', label: 'Checked In (Inside)', count: baseForAtt.filter((r) => getAttendanceState(r) === 'CHECKED_IN').length, activeClass: 'bg-purple-600 text-white border-purple-600' },
+          { key: 'CHECKED_OUT', label: 'Checked Out', count: baseForAtt.filter((r) => getAttendanceState(r) === 'CHECKED_OUT').length, activeClass: 'bg-indigo-600 text-white border-indigo-600' },
         ];
 
         document.getElementById('attendancePills').innerHTML = attOptions
           .map((opt) => {
             const active = state.attendanceFilter === opt.key;
-            return `
-              <button
-                type="button"
-                data-att-filter="${opt.key}"
-                class="px-3 py-1.5 rounded-full text-xs font-semibold transition border ${
-                  active ? `${opt.activeClass} shadow-xs` : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
-                }"
-              >
-                ${escapeHtml(opt.label)} <span class="opacity-80 tabular-nums">(${opt.count})</span>
-              </button>
-            `;
+            return `<button type="button" data-att-filter="${opt.key}" class="px-3 py-1.5 rounded-full text-xs font-semibold transition border ${active ? `${opt.activeClass} shadow-xs` : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">${escapeHtml(opt.label)} <span class="opacity-80 tabular-nums">(${opt.count})</span></button>`;
           })
           .join('');
 
         const yearsPresent = Array.from(new Set(state.records.map((r) => r.year))).sort((a, b) => a - b);
-        const yearPills = document.getElementById('yearPills');
+        document.getElementById('yearPills').innerHTML =
+          `<button type="button" data-year="ALL" class="px-3 py-1.5 rounded-full text-xs font-semibold transition border ${state.selectedYear === 'ALL' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">All Years <span class="opacity-75 tabular-nums">(${state.records.length})</span></button>` +
+          yearsPresent.map((y) => `<button type="button" data-year="${y}" class="px-3 py-1.5 rounded-full text-xs font-semibold transition border ${state.selectedYear === y ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">${escapeHtml(YEAR_LABELS[y] || `Year ${y}`)} <span class="opacity-75 tabular-nums">(${state.records.filter((r) => r.year === y).length})</span></button>`).join('');
 
-        const makeYearPill = (value, label, count) => {
-          const active = state.selectedYear === value;
-          return `
-            <button
-              type="button"
-              data-year="${value}"
-              class="px-3 py-1.5 rounded-full text-xs font-semibold transition border ${
-                active
-                  ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
-                  : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
-              }"
-            >
-              ${escapeHtml(label)} <span class="opacity-75 tabular-nums">(${count})</span>
-            </button>
-          `;
-        };
-
-        yearPills.innerHTML =
-          makeYearPill('ALL', 'All Years', state.records.length) +
-          yearsPresent
-            .map((y) =>
-              makeYearPill(
-                y,
-                YEAR_LABELS[y] || `Year ${y}`,
-                state.records.filter((r) => r.year === y).length
-              )
-            )
-            .join('');
-
-        const sections = getAllSections().filter(
-          (sec) => state.selectedYear === 'ALL' || extractYear(sec) === state.selectedYear
-        );
-
-        if (state.selectedSection !== 'ALL' && !sections.includes(state.selectedSection)) {
-          state.selectedSection = 'ALL';
-        }
+        const sections = getAllSections().filter((sec) => state.selectedYear === 'ALL' || extractYear(sec) === state.selectedYear);
+        if (state.selectedSection !== 'ALL' && !sections.includes(state.selectedSection)) state.selectedSection = 'ALL';
 
         const dropdown = document.getElementById('sectionDropdown');
         dropdown.innerHTML =
           `<option value="ALL">All Sections (${sections.length})</option>` +
-          sections
-            .map((sec) => {
-              const count = state.records.filter((r) => r.section === sec).length;
-              return `<option value="${escapeHtml(sec)}">${escapeHtml(sec)} (${count})</option>`;
-            })
-            .join('');
+          sections.map((sec) => `<option value="${escapeHtml(sec)}">${escapeHtml(sec)} (${state.records.filter((r) => r.section === sec).length})</option>`).join('');
         dropdown.value = state.selectedSection;
 
-        const sectionPills = document.getElementById('sectionPills');
-        const makeSectionPill = (value, label, count) => {
-          const active = state.selectedSection === value;
-          return `
-            <button
-              type="button"
-              data-section="${escapeHtml(value)}"
-              class="px-3 py-1.5 rounded-full text-xs font-semibold transition border ${
-                active
-                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                  : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'
-              }"
-            >
-              ${escapeHtml(label)} <span class="opacity-75 tabular-nums">(${count})</span>
-            </button>
-          `;
-        };
-
-        sectionPills.innerHTML =
-          makeSectionPill(
-            'ALL',
-            'All Sections',
-            state.records.filter((r) => state.selectedYear === 'ALL' || r.year === state.selectedYear).length
-          ) +
-          sections
-            .map((sec) =>
-              makeSectionPill(
-                sec,
-                sec,
-                state.records.filter((r) => r.section === sec).length
-              )
-            )
-            .join('');
+        document.getElementById('sectionPills').innerHTML =
+          `<button type="button" data-section="ALL" class="px-3 py-1.5 rounded-full text-xs font-semibold transition border ${state.selectedSection === 'ALL' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'}">All Sections <span class="opacity-75 tabular-nums">(${sections.reduce((acc, s) => acc + state.records.filter((r) => r.section === s).length, 0)})</span></button>` +
+          sections.map((sec) => `<button type="button" data-section="${escapeHtml(sec)}" class="px-3 py-1.5 rounded-full text-xs font-semibold transition border ${state.selectedSection === sec ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'}">${escapeHtml(sec)} <span class="opacity-75 tabular-nums">(${state.records.filter((r) => r.section === sec).length})</span></button>`).join('');
       }
 
-      function renderSectionBreakdown() {
-        const panel = document.getElementById('sectionBreakdownPanel');
-        if (state.selectedSection === 'ALL') {
-          panel.classList.add('hidden');
-          panel.innerHTML = '';
-          return;
+      function renderProfessorsTab(filtered) {
+        const groups = groupBySection(filtered);
+        if (groups.length === 0) {
+          return `<div class="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">No section attendance records match your current filter.</div>`;
         }
 
-        const list = getFilteredRecords();
-        const counts = computeCounts(list);
-        const groups = [
-          {
-            title: 'Checked In (Inside)',
-            items: list.filter((r) => getAttendanceState(r) === 'CHECKED_IN'),
-            wrap: 'border-purple-200 bg-purple-50/70',
-            head: 'text-purple-900',
-            pill: 'bg-purple-600 text-white',
-          },
-          {
-            title: 'Checked Out',
-            items: list.filter((r) => getAttendanceState(r) === 'CHECKED_OUT'),
-            wrap: 'border-indigo-200 bg-indigo-50/70',
-            head: 'text-indigo-900',
-            pill: 'bg-indigo-600 text-white',
-          },
-          {
-            title: 'Not Yet Checked In',
-            items: list.filter((r) => getAttendanceState(r) === 'NOT_CHECKED_IN'),
-            wrap: 'border-slate-200 bg-slate-50/80',
-            head: 'text-slate-900',
-            pill: 'bg-slate-700 text-white',
-          },
-          {
-            title: 'Dietary Restrictions',
-            items: list.filter((r) => hasDietaryRestriction(r.dietary)),
-            wrap: 'border-sky-200 bg-sky-50/80',
-            head: 'text-sky-900',
-            pill: 'bg-sky-600 text-white',
-          },
-        ];
-
-        panel.classList.remove('hidden');
-        panel.innerHTML = `
-          <div class="flex flex-wrap items-center justify-between gap-2">
+        const topBar = `
+          <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50/70 px-4 py-3 no-print">
             <div>
-              <h2 class="text-base font-bold text-slate-900">${escapeHtml(state.selectedSection)} — Section Attendance Breakdown</h2>
-              <p class="text-xs text-slate-500">
-                ${escapeHtml(YEAR_LABELS[extractYear(state.selectedSection)] || '')} · Checked In: <strong>${counts.checkedInTotal}</strong> · Checked Out: <strong>${counts.checkedOutTotal}</strong> · Total: <strong>${counts.total}</strong>
-              </p>
+              <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Professors Attendance Summary (Per Section)</h2>
+              <p class="text-xs text-slate-600">Shows exact Check-In and Check-Out timestamps for faculty verification.</p>
             </div>
-            <button
-              type="button"
-              data-section="ALL"
-              class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100"
-            >
-              Back to all sections
+            <button type="button" id="printFacultyBtn" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">
+              Print / Save as PDF
             </button>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
-            ${groups
-              .map(
-                (g) => `
-                <div class="rounded-xl border ${g.wrap} p-3 flex flex-col gap-2">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-bold ${g.head}">${escapeHtml(g.title)}</span>
-                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums ${g.pill}">${g.items.length}</span>
-                  </div>
-                  ${
-                    g.items.length === 0
-                      ? `<p class="text-xs text-slate-500 italic">None in this group</p>`
-                      : `<ul class="space-y-1.5">
-                          ${g.items
-                            .map((r) => `
-                              <li class="rounded-lg bg-white/90 border border-slate-200/80 px-2.5 py-1.5 text-xs">
-                                <div class="font-semibold text-slate-900">${escapeHtml(r.name)}</div>
-                                ${r.checkInTime ? `<div class="text-[11px] text-purple-800 font-medium">In: ${escapeHtml(r.checkInTime)}</div>` : ''}
-                                ${r.checkOutTime ? `<div class="text-[11px] text-indigo-800 font-medium">Out: ${escapeHtml(r.checkOutTime)}</div>` : ''}
-                                ${hasDietaryRestriction(r.dietary) ? `<div class="mt-0.5 inline-block px-1.5 py-0.5 rounded bg-sky-100 text-sky-900 font-semibold text-[11px]">Dietary: ${escapeHtml(r.dietary)}</div>` : ''}
-                              </li>
-                            `)
-                            .join('')}
-                        </ul>`
-                  }
-                </div>
-              `
-              )
-              .join('')}
           </div>
         `;
-      }
 
-      function groupByYearAndSection(records) {
-        const yearMap = new Map();
-        for (const r of records) {
-          if (!yearMap.has(r.year)) yearMap.set(r.year, new Map());
-          const secMap = yearMap.get(r.year);
-          if (!secMap.has(r.section)) secMap.set(r.section, []);
-          secMap.get(r.section).push(r);
-        }
+        const cards = groups.map((grp) => {
+          const c = computeCounts(grp.items);
+          return `
+            <div class="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs print-break">
+              <div class="px-4 py-3 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="font-extrabold text-sm sm:text-base">${escapeHtml(grp.section)}</span>
+                  <span class="text-xs text-slate-300">${escapeHtml(YEAR_LABELS[extractYear(grp.section)] || '')}</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold tabular-nums">
+                  <span class="px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/40">${c.checkedInTotal} Checked In</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/40">${c.checkedOutTotal} Checked Out</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-white/10 text-slate-100">${c.total} Roster</span>
+                </div>
+              </div>
 
-        return Array.from(yearMap.entries())
-          .sort((a, b) => a[0] - b[0])
-          .map(([year, secMap]) => ({
-            year,
-            label: YEAR_LABELS[year] || `Year ${year}`,
-            sections: Array.from(secMap.entries())
-              .sort((a, b) => a[0].localeCompare(b[0]))
-              .map(([section, items]) => ({ section, items })),
-          }));
-      }
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                      <th class="py-2.5 px-4">#</th>
+                      <th class="py-2.5 px-4">Student Name</th>
+                      <th class="py-2.5 px-4">RSVP</th>
+                      <th class="py-2.5 px-4">Attendance</th>
+                      <th class="py-2.5 px-4">Check-In Time</th>
+                      <th class="py-2.5 px-4">Check-Out Time</th>
+                      <th class="py-2.5 px-4">Checked By</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200">
+                    ${grp.items.map((r, i) => {
+                      const att = getAttendanceState(r);
+                      const attBadge =
+                        att === 'CHECKED_OUT'
+                          ? '<span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900 font-bold text-[11px]">Checked Out</span>'
+                          : att === 'CHECKED_IN'
+                          ? '<span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-900 font-bold text-[11px]">Checked In</span>'
+                          : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold text-[11px]">Pending</span>';
+                      return `
+                        <tr class="hover:bg-slate-50/80">
+                          <td class="py-2.5 px-4 text-slate-500 tabular-nums">${i + 1}</td>
+                          <td class="py-2.5 px-4 font-semibold text-slate-900">${escapeHtml(r.name)}</td>
+                          <td class="py-2.5 px-4 text-slate-700">${escapeHtml(r.rsvpStatus)}</td>
+                          <td class="py-2.5 px-4">${attBadge}</td>
+                          <td class="py-2.5 px-4 font-medium text-purple-900 tabular-nums">${escapeHtml(r.checkInTime || '—')}</td>
+                          <td class="py-2.5 px-4 font-medium text-indigo-900 tabular-nums">${escapeHtml(r.checkOutTime || '—')}</td>
+                          <td class="py-2.5 px-4 text-slate-600">${escapeHtml(r.checkedBy || '—')}</td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        }).join('');
 
-      function statusBadgeClass(status) {
-        if (status === 'Sure going!') return 'bg-emerald-100 text-emerald-900 border-emerald-300';
-        if (status === 'Walk-in') return 'bg-purple-100 text-purple-900 border-purple-300';
-        if (status === 'Unsure, but will try!') return 'bg-amber-100 text-amber-900 border-amber-300';
-        return 'bg-rose-100 text-rose-900 border-rose-300';
+        return topBar + `<div class="space-y-4">${cards}</div>`;
       }
 
       function renderAttendeeRow(r) {
-        const attState = getAttendanceState(r);
-        const dietFlag = hasDietaryRestriction(r.dietary);
-
-        let rowHighlight = 'bg-white hover:bg-slate-50 border-l-4 border-l-slate-300';
-        if (attState === 'CHECKED_IN') {
-          rowHighlight = 'bg-purple-50/60 hover:bg-purple-50 border-l-4 border-l-purple-600';
-        } else if (attState === 'CHECKED_OUT') {
-          rowHighlight = 'bg-indigo-50/60 hover:bg-indigo-50 border-l-4 border-l-indigo-600';
-        }
+        const att = getAttendanceState(r);
+        const canGenerateQr = r.rsvpStatus === 'Sure going!' || r.rsvpStatus === 'Walk-in' || r.checkedIn;
+        const rowHighlight =
+          att === 'CHECKED_IN'
+            ? 'bg-purple-50/60 hover:bg-purple-50 border-l-4 border-l-purple-600'
+            : att === 'CHECKED_OUT'
+            ? 'bg-indigo-50/60 hover:bg-indigo-50 border-l-4 border-l-indigo-600'
+            : 'bg-white hover:bg-slate-50 border-l-4 border-l-slate-300';
 
         return `
           <div class="${rowHighlight} px-3.5 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3 transition">
             <div class="min-w-0 space-y-1.5">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="font-bold text-sm text-slate-900">${escapeHtml(r.name)}</span>
-                <span class="px-2 py-0.5 rounded-full border text-[11px] font-bold ${statusBadgeClass(r.rsvpStatus)}">
+                <span class="px-2 py-0.5 rounded-full border text-[11px] font-bold ${r.rsvpStatus === 'Sure going!' ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : r.rsvpStatus === 'Walk-in' ? 'bg-purple-100 text-purple-900 border-purple-300' : r.rsvpStatus === 'Unsure, but will try!' ? 'bg-amber-100 text-amber-900 border-amber-300' : 'bg-rose-100 text-rose-900 border-rose-300'}">
                   ${escapeHtml(r.rsvpStatus)}
                 </span>
-                ${
-                  attState === 'CHECKED_IN'
-                    ? `<span class="px-2 py-0.5 rounded-full border border-purple-300 bg-purple-100 text-purple-900 text-[11px] font-bold">
-                        Checked In
-                      </span>`
-                    : ''
-                }
-                ${
-                  attState === 'CHECKED_OUT'
-                    ? `<span class="px-2 py-0.5 rounded-full border border-indigo-300 bg-indigo-100 text-indigo-900 text-[11px] font-bold">
-                        Checked Out
-                      </span>`
-                    : ''
-                }
-                ${
-                  dietFlag
-                    ? `<span class="px-2 py-0.5 rounded-full border border-sky-300 bg-sky-100 text-sky-900 text-[11px] font-bold">
-                        Dietary: ${escapeHtml(r.dietary)}
-                      </span>`
-                    : ''
-                }
+                ${att === 'CHECKED_IN' ? '<span class="px-2 py-0.5 rounded-full border border-purple-300 bg-purple-100 text-purple-900 text-[11px] font-bold">Checked In</span>' : ''}
+                ${att === 'CHECKED_OUT' ? '<span class="px-2 py-0.5 rounded-full border border-indigo-300 bg-indigo-100 text-indigo-900 text-[11px] font-bold">Checked Out</span>' : ''}
+                ${hasDietaryRestriction(r.dietary) ? `<span class="px-2 py-0.5 rounded-full border border-sky-300 bg-sky-100 text-sky-900 text-[11px] font-bold">Dietary: ${escapeHtml(r.dietary)}</span>` : ''}
               </div>
 
-              <!-- Live Check-In / Check-Out Timestamps -->
-              ${
-                r.checkInTime || r.checkOutTime
-                  ? `
-                    <div class="flex flex-wrap items-center gap-2 text-xs">
-                      ${
-                        r.checkInTime
-                          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-purple-100 text-purple-950 font-semibold tabular-nums">
-                              In: ${escapeHtml(r.checkInTime)}
-                            </span>`
-                          : ''
-                      }
-                      ${
-                        r.checkOutTime
-                          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-950 font-semibold tabular-nums">
-                              Out: ${escapeHtml(r.checkOutTime)}
-                            </span>`
-                          : ''
-                      }
-                      ${
-                        r.checkedBy
-                          ? `<span class="text-[11px] text-slate-500">by ${escapeHtml(r.checkedBy)}</span>`
-                          : ''
-                      }
-                      <button
-                        type="button"
-                        data-reset-key="${escapeHtml(r.key)}"
-                        class="text-[11px] font-semibold text-slate-500 hover:text-rose-700 underline"
-                      >
-                        Reset
-                      </button>
-                    </div>
-                  `
-                  : ''
-              }
-
-              ${
-                r.concerns && !['none', 'n/a'].includes(r.concerns.toLowerCase())
-                  ? `<div class="text-xs text-slate-700"><span class="font-semibold">Note:</span> ${escapeHtml(r.concerns)}</div>`
-                  : ''
-              }
+              ${(r.checkInTime || r.checkOutTime) ? `
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  ${r.checkInTime ? `<span class="px-2 py-0.5 rounded-md bg-purple-100 text-purple-950 font-semibold tabular-nums">In: ${escapeHtml(r.checkInTime)}</span>` : ''}
+                  ${r.checkOutTime ? `<span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-950 font-semibold tabular-nums">Out: ${escapeHtml(r.checkOutTime)}</span>` : ''}
+                  ${r.checkedBy ? `<span class="text-[11px] text-slate-500">by ${escapeHtml(r.checkedBy)}</span>` : ''}
+                  <button type="button" data-reset-key="${escapeHtml(r.key)}" class="text-[11px] font-semibold text-slate-500 hover:text-rose-700 underline">Reset</button>
+                </div>
+              ` : ''}
             </div>
 
-            <!-- Action Buttons -->
             <div class="flex flex-wrap items-center gap-2 shrink-0">
+              ${canGenerateQr ? `<button type="button" data-qr-key="${escapeHtml(r.key)}" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-800 text-xs font-bold hover:bg-slate-100 transition">QR Pass</button>` : ''}
               ${
-                attState === 'NOT_CHECKED_IN'
-                  ? `
-                    <button
-                      type="button"
-                      data-checkin-key="${escapeHtml(r.key)}"
-                      class="px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold hover:bg-purple-700 active:scale-[0.98] transition shadow-xs"
-                    >
-                      Check In
-                    </button>
-                  `
-                  : attState === 'CHECKED_IN'
-                  ? `
-                    <button
-                      type="button"
-                      data-checkout-key="${escapeHtml(r.key)}"
-                      class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 active:scale-[0.98] transition shadow-xs"
-                    >
-                      Check Out
-                    </button>
-                  `
-                  : `
-                    <button
-                      type="button"
-                      data-checkout-key="${escapeHtml(r.key)}"
-                      class="px-3.5 py-2 rounded-xl border border-indigo-300 bg-indigo-50 text-indigo-900 text-xs font-bold hover:bg-indigo-100 transition"
-                    >
-                      Update Check-Out
-                    </button>
-                  `
+                att === 'NOT_CHECKED_IN'
+                  ? `<button type="button" data-checkin-key="${escapeHtml(r.key)}" class="px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold hover:bg-purple-700 transition">Check In</button>`
+                  : att === 'CHECKED_IN'
+                  ? `<button type="button" data-checkout-key="${escapeHtml(r.key)}" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition">Check Out</button>`
+                  : `<button type="button" data-checkout-key="${escapeHtml(r.key)}" class="px-3.5 py-2 rounded-xl border border-indigo-300 bg-indigo-50 text-indigo-900 text-xs font-bold hover:bg-indigo-100 transition">Update Check-Out</button>`
               }
             </div>
           </div>
@@ -1035,126 +979,64 @@
         const container = document.getElementById('mainContent');
         const tabRoster = document.getElementById('tabRoster');
         const tabDietary = document.getElementById('tabDietary');
+        const tabProfessors = document.getElementById('tabProfessors');
 
-        if (state.activeTab === 'roster') {
-          tabRoster.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-slate-900 shadow-sm';
-          tabDietary.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-sky-800 hover:text-sky-950 inline-flex items-center gap-1.5';
-        } else {
-          tabRoster.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900';
-          tabDietary.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-sky-600 text-white shadow-sm inline-flex items-center gap-1.5';
-        }
+        const inactiveClass = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-700 hover:text-slate-950 inline-flex items-center gap-1.5';
+        tabRoster.className = state.activeTab === 'roster' ? 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-slate-900 shadow-sm' : inactiveClass;
+        tabDietary.className = state.activeTab === 'dietary' ? 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-sky-600 text-white shadow-sm inline-flex items-center gap-1.5' : inactiveClass;
+        tabProfessors.className = state.activeTab === 'professors' ? 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-amber-500 text-slate-950 shadow-sm inline-flex items-center gap-1.5' : inactiveClass;
 
         const filtered = getFilteredRecords();
-        const source =
-          state.activeTab === 'dietary'
-            ? filtered.filter((r) => hasDietaryRestriction(r.dietary))
-            : filtered;
 
+        if (state.activeTab === 'professors') {
+          container.innerHTML = renderProfessorsTab(filtered);
+          const printBtn = document.getElementById('printFacultyBtn');
+          if (printBtn) printBtn.addEventListener('click', () => window.print());
+          return;
+        }
+
+        const source = state.activeTab === 'dietary' ? filtered.filter((r) => hasDietaryRestriction(r.dietary)) : filtered;
         if (source.length === 0) {
           container.innerHTML = `
             <div class="rounded-2xl border border-slate-200 bg-white p-8 text-center space-y-2">
-              <h3 class="text-base font-bold text-slate-900">
-                ${
-                  state.lastError
-                    ? 'Unable to load roster from Google Sheets'
-                    : state.records.length === 0
-                    ? 'Loading roster from Google Sheets…'
-                    : 'No matching attendees found'
-                }
-              </h3>
-              <p class="text-xs text-slate-500">
-                ${
-                  state.lastError
-                    ? escapeHtml(state.lastError)
-                    : 'Try clearing your search or switching attendance, year, or section filters.'
-                }
-              </p>
+              <h3 class="text-base font-bold text-slate-900">${state.lastError ? 'Unable to load roster from Google Sheets' : state.records.length === 0 ? 'Loading roster from Google Sheets…' : 'No matching attendees found'}</h3>
+              <p class="text-xs text-slate-500">${state.lastError ? escapeHtml(state.lastError) : 'Try clearing your search or switching filters.'}</p>
             </div>
           `;
           return;
         }
 
-        const grouped = groupByYearAndSection(source);
-
-        container.innerHTML = grouped
-          .map((yr) => {
-            const yrItems = yr.sections.flatMap((s) => s.items);
-            const yrCounts = computeCounts(yrItems);
-            return `
-              <div class="space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-                  <h2 class="text-base sm:text-lg font-extrabold text-slate-900">${escapeHtml(yr.label)}</h2>
-                  <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
-                    <span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-900 tabular-nums">${yrCounts.checkedInTotal} In</span>
-                    <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900 tabular-nums">${yrCounts.checkedOutTotal} Out</span>
-                    <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-800 tabular-nums">${yrCounts.total} Total</span>
-                  </div>
+        const groups = groupBySection(source);
+        container.innerHTML = groups.map((sec) => {
+          const sc = computeCounts(sec.items);
+          return `
+            <div class="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
+              <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <button type="button" data-section="${escapeHtml(sec.section)}" class="text-sm font-extrabold text-slate-900 hover:text-emerald-700">${escapeHtml(sec.section)}</button>
+                  <span class="text-xs font-medium text-slate-500 tabular-nums">${sc.total} ${sc.total === 1 ? 'person' : 'people'}</span>
                 </div>
-
-                ${yr.sections
-                  .map((sec) => {
-                    const sc = computeCounts(sec.items);
-                    return `
-                      <div class="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
-                        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-                          <div class="flex items-center gap-2">
-                            <button
-                              type="button"
-                              data-section="${escapeHtml(sec.section)}"
-                              class="text-sm font-extrabold text-slate-900 hover:text-emerald-700 transition"
-                            >
-                              ${escapeHtml(sec.section)}
-                            </button>
-                            <span class="text-xs font-medium text-slate-500 tabular-nums">${sc.total} ${sc.total === 1 ? 'person' : 'people'}</span>
-                          </div>
-
-                          <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold tabular-nums">
-                            <span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-900">${sc.checkedInTotal} in</span>
-                            <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900">${sc.checkedOutTotal} out</span>
-                            <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900">${sc.dietary} dietary</span>
-                          </div>
-                        </div>
-
-                        <div class="divide-y divide-slate-200">
-                          ${sec.items.map(renderAttendeeRow).join('')}
-                        </div>
-                      </div>
-                    `;
-                  })
-                  .join('')}
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold tabular-nums">
+                  <span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-900">${sc.checkedInTotal} in</span>
+                  <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900">${sc.checkedOutTotal} out</span>
+                  <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900">${sc.dietary} dietary</span>
+                </div>
               </div>
-            `;
-          })
-          .join('');
+              <div class="divide-y divide-slate-200">${sec.items.map(renderAttendeeRow).join('')}</div>
+            </div>
+          `;
+        }).join('');
       }
 
       function renderAll() {
         renderTopStats();
         renderFilters();
-        renderSectionBreakdown();
         renderMainContent();
       }
 
       function exportCsv() {
-        const headers = [
-          'Full Name',
-          'Year',
-          'Section',
-          'Attendance Status',
-          'Check-In Time',
-          'Check-Out Time',
-          'RSVP Status',
-          'Walk-In',
-          'Checked By',
-          'Dietary Notes',
-        ];
-
-        const attLabel = {
-          NOT_CHECKED_IN: 'Not Checked In',
-          CHECKED_IN: 'Checked In (Inside)',
-          CHECKED_OUT: 'Checked Out',
-        };
-
+        const headers = ['Full Name', 'Year', 'Section', 'Attendance Status', 'Check-In Time', 'Check-Out Time', 'RSVP Status', 'Walk-In', 'Checked By', 'Dietary Notes'];
+        const attLabel = { NOT_CHECKED_IN: 'Not Checked In', CHECKED_IN: 'Checked In (Inside)', CHECKED_OUT: 'Checked Out' };
         const rows = getFilteredRecords().map((r) => [
           r.name,
           YEAR_LABELS[r.year] || r.year,
@@ -1167,11 +1049,7 @@
           r.checkedBy || '',
           r.dietary,
         ]);
-
-        const csv = [headers, ...rows]
-          .map((row) => row.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
-          .join('\n');
-
+        const csv = [headers, ...rows].map((row) => row.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -1181,21 +1059,17 @@
         a.click();
         a.remove();
         URL.revokeObjectURL(url);
-        showToast('Professor attendance CSV exported');
+        showToast('Attendance CSV exported');
       }
 
       // Restore Officer name
       const officerInput = document.getElementById('checkedByInput');
-      try {
-        officerInput.value = localStorage.getItem(OFFICER_KEY) || '';
-      } catch (_) {}
+      try { officerInput.value = localStorage.getItem(OFFICER_KEY) || ''; } catch (_) {}
       officerInput.addEventListener('input', () => {
-        try {
-          localStorage.setItem(OFFICER_KEY, officerInput.value);
-        } catch (_) {}
+        try { localStorage.setItem(OFFICER_KEY, officerInput.value); } catch (_) {}
       });
 
-      // Walk-In Form Submit
+      // Walk-In submit
       document.getElementById('walkInForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const name = document.getElementById('walkInName').value.trim();
@@ -1204,123 +1078,98 @@
 
         const key = `${name.toLowerCase().replace(/\s+/g, ' ')}||${section.replace(/[\s\-_]+/g, '')}`;
         const now = manilaNow();
-        const newRec = mapParticipant({
-          key,
-          name,
-          section,
-          rsvpStatus: 'Walk-in',
-          checkedIn: true,
-          checkInTime: now,
-          checkedOut: false,
-          checkOutTime: '',
-          walkIn: true,
-          checkedBy: officerInput.value.trim(),
+        const rec = mapParticipant({
+          key, name, section, rsvpStatus: 'Walk-in', checkedIn: true, checkInTime: now, checkedOut: false, checkOutTime: '', walkIn: true, checkedBy: officerInput.value.trim(),
         });
-
         e.target.reset();
-        await postAttendanceUpdate(newRec, {
-          checkedIn: true,
-          checkInTime: now,
-          checkedOut: false,
-          checkOutTime: '',
-          walkIn: true,
-        });
-        showToast(`Walk-in Checked In: ${name} (${section})`);
+        await postAttendanceUpdate(rec, { checkedIn: true, checkInTime: now, checkedOut: false, checkOutTime: '', walkIn: true });
+        showToast(`Walk-in Checked In: ${name}`);
       });
 
-      document.getElementById('tabRoster').addEventListener('click', () => {
-        state.activeTab = 'roster';
-        renderAll();
-      });
-
-      document.getElementById('tabDietary').addEventListener('click', () => {
-        state.activeTab = 'dietary';
-        renderAll();
-      });
-
-      document.getElementById('searchInput').addEventListener('input', (e) => {
-        state.search = e.target.value;
-        renderAll();
-      });
-
+      // Tabs & filters
+      document.getElementById('tabRoster').addEventListener('click', () => { state.activeTab = 'roster'; renderAll(); });
+      document.getElementById('tabDietary').addEventListener('click', () => { state.activeTab = 'dietary'; renderAll(); });
+      document.getElementById('tabProfessors').addEventListener('click', () => { state.activeTab = 'professors'; renderAll(); });
+      document.getElementById('searchInput').addEventListener('input', (e) => { state.search = e.target.value; renderAll(); });
       document.getElementById('resetFiltersBtn').addEventListener('click', () => {
-        state.selectedYear = 'ALL';
-        state.selectedSection = 'ALL';
-        state.attendanceFilter = 'ALL';
-        state.search = '';
+        state.selectedYear = 'ALL'; state.selectedSection = 'ALL'; state.attendanceFilter = 'ALL'; state.search = '';
         document.getElementById('searchInput').value = '';
         renderAll();
       });
-
-      document.getElementById('sectionDropdown').addEventListener('change', (e) => {
-        state.selectedSection = e.target.value;
-        renderAll();
-      });
-
-      document.getElementById('refreshBtn').addEventListener('click', () => {
-        fetchRoster();
-        showToast('Syncing latest roster…');
-      });
-
+      document.getElementById('sectionDropdown').addEventListener('change', (e) => { state.selectedSection = e.target.value; renderAll(); });
+      document.getElementById('refreshBtn').addEventListener('click', () => { fetchRoster(); showToast('Syncing…'); });
       document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
 
+      // QR Pass Modal controls
+      document.getElementById('closeQrPassBtn').addEventListener('click', () => document.getElementById('qrPassModal').classList.add('hidden'));
+      document.getElementById('copyQrKeyBtn').addEventListener('click', async () => {
+        if (!state.activeQrRecord) return;
+        try {
+          await navigator.clipboard.writeText(state.activeQrRecord.key);
+          showToast('QR key copied');
+        } catch (_) {}
+      });
+      document.getElementById('downloadQrBtn').addEventListener('click', () => {
+        const img = document.querySelector('#qrCodeContainer img');
+        const cvs = document.querySelector('#qrCodeContainer canvas');
+        const src = img ? img.src : (cvs ? cvs.toDataURL('image/png') : '');
+        if (!src || !state.activeQrRecord) return;
+        const a = document.createElement('a');
+        a.href = src;
+        a.download = `QR-${state.activeQrRecord.name.replace(/\s+/g, '_')}.png`;
+        a.click();
+      });
+
+      // Scanner Modal controls
+      document.getElementById('openScannerBtn').addEventListener('click', openScanner);
+      document.getElementById('closeScannerBtn').addEventListener('click', closeScanner);
+      document.getElementById('manualScanForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const input = document.getElementById('manualScanInput');
+        await handleQrScanPayload(input.value);
+        input.value = '';
+      });
+
+      // Delegated row/filter clicks
       document.addEventListener('click', async (e) => {
-        // Check In
+        const qrBtn = e.target.closest('[data-qr-key]');
+        if (qrBtn) {
+          const rec = state.records.find((r) => r.key === qrBtn.getAttribute('data-qr-key'));
+          if (rec) openQrPass(rec);
+          return;
+        }
+
         const checkInBtn = e.target.closest('[data-checkin-key]');
         if (checkInBtn) {
-          const key = checkInBtn.getAttribute('data-checkin-key');
-          const rec = state.records.find((r) => r.key === key);
+          const rec = state.records.find((r) => r.key === checkInBtn.getAttribute('data-checkin-key'));
           if (!rec) return;
           const now = manilaNow();
-          await postAttendanceUpdate(rec, {
-            checkedIn: true,
-            checkInTime: now,
-            checkedOut: false,
-            checkOutTime: '',
-          });
-          showToast(`Checked In: ${rec.name} at ${now}`);
+          await postAttendanceUpdate(rec, { checkedIn: true, checkInTime: now, checkedOut: false, checkOutTime: '' });
+          showToast(`Checked In: ${rec.name}`);
           return;
         }
 
-        // Check Out
         const checkOutBtn = e.target.closest('[data-checkout-key]');
         if (checkOutBtn) {
-          const key = checkOutBtn.getAttribute('data-checkout-key');
-          const rec = state.records.find((r) => r.key === key);
+          const rec = state.records.find((r) => r.key === checkOutBtn.getAttribute('data-checkout-key'));
           if (!rec) return;
           const now = manilaNow();
-          await postAttendanceUpdate(rec, {
-            checkedIn: true,
-            checkInTime: rec.checkInTime || now,
-            checkedOut: true,
-            checkOutTime: now,
-          });
-          showToast(`Checked Out: ${rec.name} at ${now}`);
+          await postAttendanceUpdate(rec, { checkedIn: true, checkInTime: rec.checkInTime || now, checkedOut: true, checkOutTime: now });
+          showToast(`Checked Out: ${rec.name}`);
           return;
         }
 
-        // Reset attendance times
         const resetBtn = e.target.closest('[data-reset-key]');
         if (resetBtn) {
-          const key = resetBtn.getAttribute('data-reset-key');
-          const rec = state.records.find((r) => r.key === key);
+          const rec = state.records.find((r) => r.key === resetBtn.getAttribute('data-reset-key'));
           if (!rec) return;
-          await postAttendanceUpdate(rec, {
-            checkedIn: false,
-            checkInTime: '',
-            checkedOut: false,
-            checkOutTime: '',
-          });
+          await postAttendanceUpdate(rec, { checkedIn: false, checkInTime: '', checkedOut: false, checkOutTime: '' });
           showToast(`Cleared attendance for ${rec.name}`);
           return;
         }
 
         const attBtn = e.target.closest('[data-att-filter]');
-        if (attBtn) {
-          state.attendanceFilter = attBtn.getAttribute('data-att-filter');
-          renderAll();
-          return;
-        }
+        if (attBtn) { state.attendanceFilter = attBtn.getAttribute('data-att-filter'); renderAll(); return; }
 
         const yearBtn = e.target.closest('[data-year]');
         if (yearBtn) {
